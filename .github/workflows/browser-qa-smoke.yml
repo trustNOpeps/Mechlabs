@@ -1,0 +1,65 @@
+name: Browser QA smoke
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/browser-qa-smoke.yml'
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'playwright>=1.50,<2'
+      - run: python -m playwright install --with-deps chromium
+      - name: Browser smoke test (public deployment; read-only)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          url = 'https://mech-os-shaft-studio-preview.vercel.app/'
+          output = Path('browser-qa-report')
+          output.mkdir(exist_ok=True)
+          runs = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              try:
+                  for name, width, height in [('desktop',1440,900),('tablet',768,1024),('mobile',390,844)]:
+                      context = browser.new_context(viewport={'width':width,'height':height}, service_workers='block')
+                      page = context.new_page()
+                      errors = []
+                      page.on('pageerror', lambda exc: errors.append(str(exc)[:300]))
+                      item = {'viewport':name,'status':None,'title':None,'overflow':None,'errors':errors,'ok':False}
+                      try:
+                          response=page.goto(url,wait_until='domcontentloaded',timeout=30000)
+                          page.wait_for_timeout(1000)
+                          item['status']=response.status if response else None
+                          item['title']=page.title()
+                          item['overflow']=page.evaluate('document.documentElement.scrollWidth > innerWidth + 4')
+                          item['ok']=bool(response and response.status < 400 and not item['overflow'] and not errors)
+                          page.screenshot(path=str(output / (name+'.png')),full_page=True)
+                      except Exception as exc:
+                          item['error']=str(exc)[:500]
+                      runs.append(item)
+                      context.close()
+              finally:
+                  browser.close()
+          (output/'report.json').write_text(json.dumps({'target':url,'runs':runs},indent=2))
+          for run in runs:
+              print(run)
+          if not all(run['ok'] for run in runs):
+              raise SystemExit('Browser QA smoke failed: see artifact report.json')
+          PY
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mech-os-browser-qa
+          path: browser-qa-report/
+          retention-days: 7
