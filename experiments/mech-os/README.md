@@ -1,14 +1,19 @@
-# MECH.OS — Shaft Studio v0.3
+# MECH.OS — Shaft Studio v1.0
 
 **[Public live demo](https://mech-os-shaft-studio-preview.vercel.app/)** · [GitHub Actions](https://github.com/trustNOpeps/Mechlabs/actions) · [Verification status](docs/PROJECT_STATUS.md)
 
 **Mechanical Engineering × Software Engineering.** An offline-first educational engineering workspace for preliminary analysis of a **uniform solid round shaft**. It combines a deterministic calculation engine, interactive rotatable mesh visualization, explicit design checks, saved studies, baseline comparisons, and local file exports.
 
+## V1.0: advanced shaft workbench
+Separate multi-point, two-plane study alongside the original central-load workspace. Up to 30 signed point loads inside the simply supported span; bearing reactions by equilibrium; constant end-to-end torque, solid circular section. Piecewise exact Euler–Bernoulli displacement by superposition with zero displacement at both supports. Bending resultant maximum at load positions/supports (norm of affine vector is convex); resultant displacement extrema via polynomial stationary-root isolation in each span. Plot samples are not the extrema solver. User-supplied Kt/Kts conservatively applied to maximum bending and constant torsion; static yield and optional deflection diameter estimate from d^-3 and d^-4 scaling. Compare 80/100/120% diameter. Optional independent critical-section fatigue cycle (modified Goodman/Soderberg, corrected Se and Sut; Kf/Kfs applied to alternating and mean equivalent von Mises stress; theoretical factors for coincident peak screening). No inferred rotating load history, notch geometry, actual fatigue life, critical speeds or bearing life. Nominal cylinder STL only; existing rotatable mesh remains central-load study. JSON backup/restore, CSV diagram data, JSON report, print/PDF. No auto-save for advanced study; old study history unaffected.
+
+References: [Beam deflection](https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/11%3A_Beam_Deflection), [Jönköping University fatigue mechanics](https://mechanics.ju.se/SolidMechanics/Fatigue.html). See scope and warnings in the app. Not certified, no actual manufacturing or field validation.
+
 ## Run
 
 1. Open `index.html` in Chrome, Firefox, Safari or Edge. No install, database, API key, browser plugin, cloud account, or internet connection required.
 2. Alternatively serve with `python -m http.server 8000` and navigate to `http://localhost:8000`.
-3. Run `node --test tests/engine.test.cjs` (Node 20+) for numerical tests. The nested `package.json` explicitly isolates the CommonJS engine from the parent TanStack/ESM workspace.
+3. Run `node --test tests/*.test.cjs` (Node 20+) for numerical tests. The nested `package.json` explicitly isolates the CommonJS engine from the parent TanStack/ESM workspace.
 4. Run `node scripts/build.cjs` to generate `MECH-OS-standalone.html`.
 5. Optionally run `python -m unittest discover -s tests -p test_browser.py -v` after building; requires Python Playwright and a Chromium executable (`MECHOS_CHROMIUM` may override its path). Browser tests inject the standalone HTML into a fresh page; they do not prove persistence across navigation or authenticated cloud browser behavior.
 
