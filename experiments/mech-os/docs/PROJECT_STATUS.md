@@ -1,41 +1,20 @@
-# MECH.OS — release verification (26 November 2026)
+# MECH.OS — release verification (2 December 2026)
 
-## Current release
+## Release 1.0 — preliminary shaft workbench
 
-**MECH.OS Shaft Studio v0.3 is live as a public portfolio prototype.**
+- Public production alias: https://mech-os-shaft-studio-preview.vercel.app/
+- Source: [Mechlabs/experiments/mech-os](https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os)
+- [PR #4](https://github.com/trustNOpeps/Mechlabs/pull/4), merged commit `57029f86b0105363ad4ddc18d51385ff44f2d92a`.
+- Vercel deployment `dpl_3jhttdGNaFRc6mfUrcUvFtUZuMmj` reported READY with existing production aliases and no alias error. Six runtime files were read from the merged GitHub commit for deployment.
+- [Source acceptance CI](https://github.com/trustNOpeps/Mechlabs/actions/runs/46812784595): 25/25 Node engineering tests, parent Mechlabs tests/build, standalone build and 12 browser tests passed. The advanced workflow passed at 320, 390, 768 and 1440 px (load CSV, reactions, fatigue, CSV/JSON/STL, restore, print).
+- [Public acceptance workflow](https://github.com/trustNOpeps/Mechlabs/actions/workflows/mech-os-live.yml) verifies six source hashes and the public browser workflow. Check the actual run conclusion for live acceptance rather than inferring it from READY.
 
-- **Public demo:** https://mech-os-shaft-studio-preview.vercel.app/
-- **Source:** https://github.com/trustNOpeps/Mechlabs/tree/main/experiments/mech-os
-- **GitHub release PR:** https://github.com/trustNOpeps/Mechlabs/pull/2 — merged as `7cd9d8af2ea26ed5628429c0c69ea1c862f44934`
-- **Latest code source commit:** `cdbbbc3d71cdfddd21de3db81036281915f4a45f` (semantic table / autocomplete fix)
-- **Vercel deployment ID:** `dpl_6QmyofDKCSRF6urnavEBfA5KU3PN` — READY, aliases assigned; Vercel Authentication/password/IP restrictions disabled
-- **Public URL independently accessed:** BrowserStack Website Accessibility Scanner, scan ID `4370117`, run ID `2499547`
+## Scope
 
-## Design and mobile acceptance
+Separate multi-point two-plane static shaft workspace, signed force components, support reactions, exact piecewise elastic displacement, resultant maxima, constant torque, supplied theoretical concentration factors, optional independent Goodman/Soderberg fatigue screening, static required-diameter screening and sensitivity. Legacy center-load workspace, geometry preview, local studies and exports remain. Advanced study supports JSON backup rather than automatic persistence. STL is a nominal cylindrical mesh, not precision CAD.
 
-- Industrial Technical visual system retained: dark olive/charcoal, signal lime and restrained monospace metadata.
-- Mobile `320 / 375 / 390 / 430` px and desktop `768 / 1280` px checked locally for horizontal overflow — none.
-- Results-first layout on mobile; an Edit parameters jump link; collapsible geometry/loads/material/cost groups.
-- Bottom fixed mobile navigation with 44+ px touch targets.
-- Touch scrolling on canvas defaults to normal page scroll; explicit Orbit mode enables touch drag.
-- Canvas keyboard arrows, wireframe toggle, reset, live calculations and file exports remain available.
+No field validation, fatigue-life prediction, bearing selection/life, critical-speed analysis, notches/keyways geometry, actual manufacturing certification, formal accessibility conformance or safety assurance. Verify real load cases, geometry, material properties and assumptions independently. Manual visual inspection and cross-browser physical-device QA are not claimed for this release.
 
-## Test evidence
+## Deployment maintenance
 
-- [GitHub Actions workflow #48](https://github.com/trustNOpeps/Mechlabs/actions/runs/45759976867): **SUCCESS**, all steps passed: Mechlabs tests and build; MECH.OS Node tests and standalone build; Playwright Chromium browser tests.
-- CI reports 9 Node engineering test cases and 11 browser tests including 320–1280px viewports, touch orbit controls, downloads, validation, and actual HTTP localStorage persistence across reloads.
-- Local expanded prototype suite previously passed 12 numerical checks; local Chromium regression passed 7 UI checks after the final semantic/contrast edits. This local suite is separate from GitHub's CI tests.
-- STL was independently checked as watertight with consistent winding; 96-segment triangulated volume error was approximately 0.0714% relative to an ideal cylinder.
-- Automated BrowserStack WCAG 2.2 AA scan of current public URL: **94/100**, 23 color-contrast items marked `needs review`; no confirmed issues from this scan, but **formal accessibility conformance is NOT established**. Scan dashboard: https://accessibility.browserstack.com/site-scanner/projects/MECH.OS%20v0.3%20release%20final%20accessibility%20follow-up/builds?thBuildId=ruqp4gugbw2aypcllvcohrmv5rkrqpgsoiyismyy
-
-## Boundaries and known external dependency
-
-- **Git-to-Vercel automatic deployment is not connected.** Attempted Vercel Git project linking failed: `You need to add a Login Connection to your GitHub account first.` This GitHub account permission must be granted in the user's Vercel account. The live release is currently deployed from the GitHub source via Vercel API and must be refreshed for future changes.
-- BrowserStack automated accessibility scan and GitHub Chromium tests are confirmed; interactive Safari/Firefox cloud-browser QA and manual WCAG audit are not claimed.
-- Educational preliminary uniform shaft only, with static central transverse load and constant simultaneous torque. No fatigue, notches/keyways, bearing interaction, critical speed, dynamic/thermal loads, tolerances or manufacturing sign-off.
-- The PASS state indicates *only* the modeled static yield requirement and optional deflection threshold; not a safe-to-manufacture or certified design.
-- Cost values and generic material presets are illustrative, not verified market/supplier data.
-
-## Release disposition
-
-**PORTFOLIO MVP — PUBLIC DEMO LIVE.** Engineering design certification, full accessibility conformance and automatic Git integration are outside the verified completion boundary.
+Vercel Git linking was not established in the previous release because the account requires a GitHub login connection. This release explicitly uploads source files from the merged GitHub commit to the existing Vercel project; it does not establish automatic Git deployment. No hosting migration. For future changes, rerun source CI, publish matching source to this project, and execute public acceptance.
