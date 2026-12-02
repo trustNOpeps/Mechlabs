@@ -1,0 +1,18 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),C=require('../src/advanced.js'),E=require('../src/engine.js');const near=(x,y,t=1e-8)=>a.ok(Math.abs(x-y)<=t*Math.max(1,Math.abs(y)),x+' != '+y);
+const p=C.demo();
+test('legacy center benchmark',()=>{const r=C.analyze({...p,loads:'x_mm,fy_N,fz_N\n200,1000,0'}),b=E.analyze({...E.DEFAULT});near(r.vm,b.vonMises);near(r.maxD.deflection,b.deflection);near(r.maxD.x,200);near(r.reactions.Ay,500);near(r.minStrength,b.minimumDiameter);});
+test('off-center reactions and maximum moment',()=>{const r=C.analyze({...p,loads:'x_mm,fy_N,fz_N\n100,1000,0'});near(r.reactions.Ay,750);near(r.reactions.By,250);near(r.maxM.M,75000);near(r.maxM.x,100);near(r.maxD.x,400-Math.sqrt((400**2-100**2)/3));});
+test('two planes and signed equilibrium',()=>{const r=C.analyze(p);near(r.reactions.Ay+r.reactions.By,1000);near(r.reactions.Az+r.reactions.Bz,300);near(r.reactions.By*400,600*100+400*250);near(r.reactions.Bz*400,300*250);});
+test('orthogonal center loads equal resultant',()=>{const r=C.analyze({...p,loads:'x_mm,fy_N,fz_N\n200,300,400'}),q=C.analyze({...p,loads:'x_mm,fy_N,fz_N\n200,500,0'});near(r.maxD.deflection,q.maxD.deflection);near(r.maxM.M,q.maxM.M);});
+test('support deflections and moments zero',()=>{const r=C.analyze(p);for(const i of [0,r.samples.length-1]){near(r.samples[i].M,0);near(r.samples[i].deflection,0);}});
+test('opposing loads and pure torque',()=>{const r=C.analyze({...p,loads:'x_mm,fy_N,fz_N\n200,100,0\n200,-100,0'});near(r.maxM.M,0);near(r.maxD.deflection,0);near(r.vm,Math.sqrt(3)*16*100000/(Math.PI*30**3));});
+test('load at support produces no moment',()=>{const r=C.analyze({...p,loads:'x_mm,fy_N,fz_N\n0,100,0\n400,0,-200'});near(r.maxM.M,0);near(r.maxD.deflection,0);near(r.reactions.Ay,100);near(r.reactions.Bz,-200);});
+test('diameter scaling',()=>{const r=C.analyze(p),q=C.analyze({...p,d:60});near(r.vm/q.vm,8);near(r.maxD.deflection/q.maxD.deflection,16);near(q.mass/r.mass,4);});
+test('minimum diameter criteria',()=>{const r=C.analyze({...p,limit:.01}),q=C.analyze({...p,limit:.01,d:r.minDiameter});near(q.maxD.deflection,.01);a.ok(q.n>=p.fos-1e-8);});
+test('stress concentration multipliers',()=>{const r=C.analyze(p),q=C.analyze({...p,Kt:2,Kts:2});near(q.vm,2*r.vm);});
+test('zero loading',()=>{const r=C.analyze({...p,loads:'x_mm,fy_N,fz_N\n100,0,0',torque:0});a.equal(r.n,null);near(r.minDiameter,0);});
+test('fatigue Goodman formula and Soderberg',()=>{let v={...p,fatigue:true,Kt:2,Kts:2,Kf:1.5,Kfs:1.2,Ma:100,Mm:50,Ta:20,Tm:30};const r=C.analyze(v).fatigue;near(r.usage,r.alt/v.Se+r.mean/v.Sut);near(r.n,1/r.usage);const s=C.analyze({...v,criterion:'soderberg'}).fatigue;a.ok(s.n<r.n);});
+test('fatigue rejects inconsistent material or factors',()=>{for(const patch of [{Se:500},{Sut:200},{Kf:2}])a.throws(()=>C.analyze({...p,fatigue:true,...patch}));});
+test('malformed invalid loads and blanks',()=>{for(const patch of [{d:0},{E:''},{loads:'x_mm,fy_N,fz_N\n500,1,0'},{loads:'x_mm,fy_N,fz_N\n10,1,'},{loads:'bad\n1,2,3'},{Kt:.5}])a.throws(()=>C.analyze({...p,...patch}));});
+test('peak deflection against dense reference',()=>{const r=C.analyze(p),ls=r.loads,EI=p.E*1000*r.I,Y=C.plane(ls,p.L,'fy',EI),Z=C.plane(ls,p.L,'fz',EI);let max=0;for(let i=0;i<=10000;i++){let x=p.L*i/10000;max=Math.max(max,Math.hypot(Y.at(x).y,Z.at(x).y));}a.ok(r.maxD.deflection>=max-1e-9);near(r.maxD.deflection,max,1e-7);});
+test('backup validates and CSV escaped',()=>{a.deepEqual(C.validate(JSON.parse(JSON.stringify(p))),p);a.match(C.csv([['=1+1',-2]]),/"'=1\+1","-2"/);});

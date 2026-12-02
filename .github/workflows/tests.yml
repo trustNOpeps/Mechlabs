@@ -11,7 +11,7 @@ jobs:
       - run: bun run build
       - name: MECH.OS static-shaft numerical tests
         working-directory: experiments/mech-os
-        run: node --test tests/engine.test.cjs
+        run: node --test tests/*.test.cjs
       - name: MECH.OS standalone build
         working-directory: experiments/mech-os
         run: |
@@ -30,4 +30,9 @@ jobs:
           fi
       - name: MECH.OS mobile and hosted browser tests
         working-directory: experiments/mech-os
-        run: python -m unittest discover -s tests -p 'test_browser.py' -v
+        run: python -m unittest discover -s tests -p 'test_*browser.py' -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mech-os-advanced-browser-evidence
+          path: experiments/mech-os/mech-os-advanced-*.png
