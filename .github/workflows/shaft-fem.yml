@@ -1,0 +1,42 @@
+name: Shaft Studio FEM verification
+on:
+  pull_request:
+    paths: ['experiments/mech-os/**', '.github/workflows/shaft-fem.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  engineering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          cd experiments/mech-os
+          npm test
+          npm run build
+          git diff --exit-code -- studio.html
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.0
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          node fem/browser.cjs index.html classic legacy
+          node fem/browser.cjs studio.html fem studio
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shaft-browser
+          path: experiments/mech-os/fem/shots
+  parent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: npm test
+      - run: npm run build
