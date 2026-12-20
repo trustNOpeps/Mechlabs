@@ -1,3 +1,11 @@
+# MECH.OS · Shaft Studio 2.0 beta
+
+[Classic](https://mech-os-shaft-studio-preview.vercel.app/) · [FEM](https://mech-os-shaft-studio-preview.vercel.app/studio.html)
+
+Read [the beta guide](fem/guide.md) first. Open studio.html locally, or navigate from the classic interface. Node 24: npm test, npm run build. The standalone classic and FEM files run independently. Keep index.html and src alongside them for navigation. Only change the module sources, then rebuild studio.html.
+
+## V1 archive and classic workflow
+
 # MECH.OS — Shaft Studio v1.0
 
 **[Public live demo](https://mech-os-shaft-studio-preview.vercel.app/)** · [GitHub Actions](https://github.com/trustNOpeps/Mechlabs/actions) · [Verification status](docs/PROJECT_STATUS.md)

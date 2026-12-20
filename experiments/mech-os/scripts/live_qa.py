@@ -4,11 +4,11 @@ from playwright.sync_api import sync_playwright
 
 BASE='https://mech-os-shaft-studio-preview.vercel.app/'
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-FILES=('index.html','src/styles.css','src/engine.js','src/app.js','src/advanced.js','src/advanced-ui.js')
+FILES=('index.html','src/styles.css','src/engine.js','src/app.js','src/advanced.js','src/advanced-ui.js','studio.html')
 for attempt in range(12):
     try:
         for name in FILES:
-            with urllib.request.urlopen(BASE+name+'?release=shaft-v1',timeout=20) as response:
+            with urllib.request.urlopen(BASE+name+'?release=shaft-v2',timeout=20) as response:
                 assert response.status==200,name
                 assert hashlib.sha256(response.read()).digest()==hashlib.sha256((ROOT/name).read_bytes()).digest(),name
         print('PASS public runtime bytes',len(FILES),flush=True)
@@ -25,7 +25,7 @@ with sync_playwright() as p:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('dialog',lambda d:d.accept())
-        response=page.goto(BASE+'?release=shaft-v1',wait_until='domcontentloaded')
+        response=page.goto(BASE+'?release=shaft-v2',wait_until='domcontentloaded')
         assert response and response.ok
         assert 'PASS' in page.locator('#statusBadge').inner_text()
         assert page.locator('#ad-results > div').count()==8
@@ -68,5 +68,12 @@ with sync_playwright() as p:
             page.evaluate("document.body.classList.remove('adv-print')")
         assert not errors,errors
         print('PASS live viewport',width,'legacy, reactions, fatigue, JSON, CSV, STL, restore, responsive',flush=True)
+        page.goto(BASE+'studio.html',wait_until='load')
+        page.wait_for_selector('canvas',timeout=8000)
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+        page.select_option('#example','0')
+        assert '0.339531' in page.locator('.metrics').inner_text()
+        assert not errors,errors
+        page.screenshot(path=f'mech-os-v1-live-fem-{width}.png')
         c.close()
     browser.close()
