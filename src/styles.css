@@ -305,3 +305,12 @@ aside a {
     min-width: 44px;
   }
 }
+
+#main-workspace input,
+#main-workspace button {
+  max-inline-size: 100%;
+}
+#main-workspace .break-words {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

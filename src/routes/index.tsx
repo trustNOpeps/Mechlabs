@@ -672,7 +672,8 @@ function WorkbenchPage() {
               className="font-mono text-sm"
             />
             <p className="font-mono text-[11px] text-muted-foreground">
-              {t("CSV output file:")} <span className="text-foreground">{csvFilename}</span>{" "}
+              {t("CSV output file:")}{" "}
+              <span className="break-all text-foreground">{csvFilename}</span>{" "}
               {t("(includes explicit unit columns)")}
             </p>
           </div>
@@ -696,8 +697,7 @@ function WorkbenchPage() {
               disabled={points.length === 0}
             >
               <Download aria-hidden="true" />
-              {t("Export CSV (")}
-              {csvFilename})
+              {id ? "Ekspor CSV" : "Export CSV"}
             </Button>
             <Button asChild variant="ghost" size="sm">
               <Link to="/saved-runs">{t("View Saved Runs →")}</Link>
