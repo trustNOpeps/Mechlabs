@@ -46,8 +46,9 @@ export const INCH_IN_MM = 25.4;
 
 export function parseFiniteNumber(raw: string): number | null {
   const trimmed = raw.trim();
-  if (trimmed === "") return null;
-  const num = Number(trimmed);
+  if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) return null;
+  const num = Number(trimmed.replace(",", "."));
+  if (num === 0 && /[1-9]/.test(trimmed.split(/e/i)[0])) return null;
   return Number.isFinite(num) ? num : null;
 }
 
@@ -93,6 +94,14 @@ export function validateTensileInputs(raw: {
     return { ok: false, errors };
   }
 
+  const force = loadValue! * (raw.loadUnit === "kN" ? 1000 : 1);
+  const section = areaValue! * (raw.areaUnit === "m2" ? 1e6 : 1);
+  const strain = extensionMm! / gaugeLengthMm!;
+  const stress = force / section;
+  if (![force, section, strain * 100, stress, strain ? stress / strain : 0].every(Number.isFinite)
+      || (force > 0 && !stress) || (extensionMm! > 0 && !strain) || (stress && strain && !(stress / strain / 1000))) {
+    return { ok: false, errors: { load: "Outside numeric range." } };
+  }
   return {
     ok: true,
     value: {
@@ -245,7 +254,8 @@ export function buildSyntheticDataset(includeSecantModulus: boolean): Experiment
 }
 
 function escapeCsvCell(value: string | number): string {
-  const str = String(value);
+  const str = typeof value === "string" && /^[\s\u0000-\u001f]*[=+\-@＝＋－＠]/u.test(value)
+    ? "'" + value : String(value);
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -277,15 +287,15 @@ export function buildExperimentCsv(runName: string, points: ExperimentPoint[]): 
     pt.isSynthetic ? "synthetic_demo_not_measured" : "user_entered",
     pt.loadInput,
     pt.loadUnit,
-    Number(pt.loadN.toPrecision(8)),
+    pt.loadN,
     pt.areaInput,
     pt.areaUnit === "mm2" ? "mm^2" : "m^2",
-    Number(pt.areaMm2.toPrecision(8)),
+    pt.areaMm2,
     pt.gaugeLengthMm,
     pt.extensionMm,
-    Number(pt.stressMPa.toPrecision(8)),
-    Number(pt.strain.toPrecision(8)),
-    Number(pt.strainPercent.toPrecision(8)),
+    pt.stressMPa,
+    pt.strain,
+    pt.strainPercent,
     pt.secantModulusGPa !== null ? Number(pt.secantModulusGPa.toPrecision(6)) : "",
   ]);
 
