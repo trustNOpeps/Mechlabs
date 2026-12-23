@@ -1,7 +1,7 @@
 import { useLanguage } from "@/lib/language";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Activity, ArrowLeftRight, Database, Info, Layers, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 
 interface NavItem {
   to: "/" | "/unit-lab" | "/material-compare" | "/saved-runs" | "/about";
@@ -51,6 +51,8 @@ const NAV_ITEMS: NavItem[] = [
 
 export function MechLabsShell({ children }: { children: ReactNode }) {
   const { t, id, change } = useLanguage();
+  const [ready,setReady]=useState(false);
+  useEffect(()=>setReady(true),[]);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const isActive = (to: NavItem["to"]) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
@@ -105,7 +107,7 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <select id="locale" aria-label={id ? "Bahasa" : "Language"} value={id?"id":"en"}
+          <select id="locale" disabled={!ready} aria-label={id ? "Bahasa" : "Language"} value={id?"id":"en"}
             onChange={event=>change(event.target.value==="id")}
             className="h-9 rounded border border-rail-muted bg-rail px-2 text-sm text-rail-foreground focus-visible:outline-2">
             <option lang="en" value="en">EN</option>

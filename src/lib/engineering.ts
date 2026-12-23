@@ -48,7 +48,7 @@ export function parseFiniteNumber(raw: string): number | null {
   const trimmed = raw.trim();
   if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) return null;
   const num = Number(trimmed.replace(",", "."));
-  if (num === 0 && /[1-9]/.test(trimmed.split(/e/i)[0])) return null;
+  if (num === 0 && /[1-9]/.test(trimmed.split(/e/i)[0] ?? "")) return null;
   return Number.isFinite(num) ? num : null;
 }
 

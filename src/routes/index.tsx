@@ -125,7 +125,7 @@ function WorkbenchPage() {
       toast.error(t("Fix highlighted input constraints before adding a point."));
       return;
     }
-    if(points.some(p=>p.isSynthetic || p.areaMm2 !== liveCalc.areaMm2 || p.gaugeLengthMm !== liveCalc.gaugeLengthMm)){
+    if(points.some(p=>p.isSynthetic || Math.abs(p.areaMm2-liveCalc.areaMm2)>1e-12*liveCalc.areaMm2 || p.gaugeLengthMm !== liveCalc.gaugeLengthMm)){
       toast.error(id?"Simpan dan kosongkan tabel sebelum mengganti spesimen atau beralih dari contoh.":"Save and reset before changing geometry or switching from demo data."); return;
     }
     const newPoint: ExperimentPoint = {

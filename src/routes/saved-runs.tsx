@@ -223,7 +223,7 @@ function SavedRunsPage() {
                     )}
                     <p className="font-mono text-[11px] text-muted-foreground">
                       {t("Saved")}{" "}{new Date(run.updatedAt).toLocaleString(id?"id-ID":"en-GB")} · {run.points.length}{" "}
-                      {run.points.length === 1 ? t("point") : t("points")} {t("· Peak σ =")}{" "}
+                      {id ? "titik" : run.points.length === 1 ? "point" : "points"} {t("· Peak σ =")}{" "}
                       {formatEngNumber(peakStress, 5)} {t("MPa · Max ε =")}{" "}
                       {formatEngNumber(maxStrainPct, 4)}%
                     </p>

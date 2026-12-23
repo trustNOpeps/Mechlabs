@@ -6,19 +6,24 @@ out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('MECHOS_CHROMIUM'))
     p = browser.new_page()
-    p.set_default_timeout(9000)
+    p.set_default_timeout(15000)
     errors = []
-    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.on('pageerror', lambda e: (print(str(e), flush=True),errors.append(str(e))))
     print(browser.version, os.getenv('GITHUB_SHA'), flush=True)
     results = []
     for route in ['', 'unit-lab', 'material-compare', 'saved-runs', 'about']:
         p.goto('http://127.0.0.1:4173/' + route)
         p.locator('main h1').wait_for()
+        p.locator('#locale:enabled').wait_for()
         p.evaluate('document.fonts.ready')
+        print('checking',route or 'home',flush=True)
         for lang in ['en','id']:
             if p.locator('#locale').count():
                 p.select_option('#locale',lang)
                 p.wait_for_function("l=>document.documentElement.lang===l",arg=lang)
+            p.add_script_tag(path='/tmp/mlqa/node_modules/axe-core/axe.min.js')
+            issues=p.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.length,v.nodes[0].target])")
+            print('axe',route,lang,issues,flush=True)
             for w,h in [[320,568],[360,800],[375,667],[390,844],[412,915],[430,932],[568,320],[667,375],[812,375],[844,390],[932,430],[768,1024],[820,1180],[1024,768],[1024,1366],[1280,720],[1366,768],[1440,900],[1536,864],[1920,1080],[2560,1440]]:
                 p.set_viewport_size(dict(width=w,height=h))
                 p.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))")

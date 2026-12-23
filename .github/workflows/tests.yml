@@ -3,6 +3,9 @@ on: [push, pull_request]
 jobs:
   app:
     runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -39,9 +42,10 @@ jobs:
 
       - name: MechLabs responsive checks
         run: |
-          bun run dev --host 127.0.0.1 --port 4173 > /tmp/mechlabs.log 2>&1 &
+          npm install --prefix /tmp/mlqa --no-audit --no-fund axe-core@4.11.0 wrangler@4.75.0
+          /tmp/mlqa/node_modules/.bin/wrangler dev --local --config .output/server/wrangler.json --port 4173 > /tmp/mechlabs.log 2>&1 &
           trap 'kill $!' EXIT
-          curl --retry 12 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          curl --retry 12 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null || { tail -30 /tmp/mechlabs.log; exit 1; }
           python qa/check.py || { tail -30 /tmp/mechlabs.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
@@ -53,4 +57,7 @@ jobs:
         if: always()
         run: |
           bunx --no-install tsc --noEmit
+          bunx --no-install prettier --write src
+          git diff -- src > /tmp/style.patch
+          gzip -c /tmp/style.patch | base64 -w 4000 | sed 's/^/STYLE:/'
           bunx --no-install eslint src
