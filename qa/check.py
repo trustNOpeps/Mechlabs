@@ -1,10 +1,11 @@
 import os, json, pathlib
 from playwright.sync_api import sync_playwright
 
-out = pathlib.Path('qa-output')
-out.mkdir(exist_ok=True)
+engine = os.getenv('ENGINE','chromium')
+out = pathlib.Path('qa-output') / engine
+out.mkdir(exist_ok=True,parents=True)
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv('MECHOS_CHROMIUM'))
+    browser = getattr(pw,engine).launch(**({'executable_path':os.getenv('MECHOS_CHROMIUM')} if engine=='chromium' else {}))
     p = browser.new_page()
     p.set_default_timeout(15000)
     errors = []
@@ -35,6 +36,21 @@ with sync_playwright() as pw:
                     p.screenshot(path=str(out/f'{route or "home"}-{lang}-{w}.png'), full_page=True)
     (out/'matrix.json').write_text(json.dumps(results))
     print('views',len(results),'overflow',[x for x in results if x[-1]>x[2]],'errors',errors)
+    if engine=='chromium':
+        # Compact review sheets from synthetic test screens only.
+        import base64
+        for lang in ['en','id']:
+            sheet=browser.new_page(viewport={'width':1024,'height':950})
+            tiles=[]
+            for route in ['home','unit-lab','material-compare','saved-runs','about']:
+                for w,h in [(360,800),(844,390),(768,1024),(1366,768),(1920,1080)]:
+                    png=base64.b64encode((out/f'{route}-{lang}-{w}.png').read_bytes()).decode()
+                    tiles.append(f'<div style="height:190px;overflow:hidden"><img style="width:100%" src="data:image/png;base64,{png}"></div>')
+            sheet.set_content('<body style="margin:0;display:grid;grid-template-columns:110px 220px 154px 260px 280px">'+''.join(tiles))
+            encoded=base64.b64encode(sheet.screenshot(type='jpeg', quality=66)).decode()
+            for i in range(0,len(encoded),4000):
+                print('REVIEW-'+lang+'='+encoded[i:i+4000])
+            sheet.close()
     assert len(results)==210
     p.on('dialog', lambda dialog: dialog.accept())
     for lang in ['en','id']:
@@ -44,6 +60,14 @@ with sync_playwright() as pw:
         p.reload()
         p.wait_for_load_state('networkidle')
         p.select_option('#locale',lang)
+        p.locator('#locale:enabled').wait_for()
+        p.focus('#input-load')
+        p.keyboard.press('Tab')
+        assert p.evaluate("document.activeElement.id!=='input-load' && document.activeElement!==document.body")
+        p.focus('#secant-toggle')
+        p.keyboard.press('Space')
+        assert p.locator('#secant-toggle').get_attribute('aria-checked')=='true'
+        p.keyboard.press('Space')
         p.fill('#input-area','0')
         assert p.locator('#input-area').get_attribute('aria-invalid')=='true'
         p.fill('#input-area','50')
@@ -52,6 +76,10 @@ with sync_playwright() as pw:
         p.get_by_text('81.25 GPa').first.wait_for()
         p.fill('#run-name-input','QA '+lang)
         p.locator('main button[type=submit]').first.click()
+        p.fill('#input-area','55')
+        p.locator('main button[type=submit]').first.click()
+        assert p.locator('tbody tr').count()==1
+        p.fill('#input-area','50')
         p.select_option('#locale','id' if lang=='en' else 'en')
         assert p.input_value('#run-name-input')=='QA '+lang
         p.select_option('#locale',lang)
@@ -70,6 +98,12 @@ with sync_playwright() as pw:
         p.get_by_text('Buka di uji tarik' if lang=='id' else 'Load in Workbench',exact=True).click()
         p.wait_for_url('http://127.0.0.1:4173/')
         p.locator('#run-name-input').wait_for()
+        p.wait_for_load_state('networkidle')
+        assert p.locator('tbody tr').count()==1
+        p.get_by_text('Muat kurva sintetis' if lang=='id' else 'Load Synthetic Sample Curve',exact=True).click()
+        assert p.locator('tbody tr').count()==8
+        p.locator('main button[type=submit]').first.click()
+        assert p.locator('tbody tr').count()==8
         p.goto('http://127.0.0.1:4173/unit-lab')
         p.wait_for_load_state('networkidle')
         p.fill('#force-value-input','abc')
@@ -84,5 +118,19 @@ with sync_playwright() as pw:
         p.wait_for_load_state('networkidle')
         assert p.input_value('#mat-name')=='QA sample'
         print('PASS',lang,'input, language, refresh, save, export, archive, conversion, materials',flush=True)
+    if engine=='chromium':
+        touch = browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='reduce')
+        touch.goto('http://127.0.0.1:4173/')
+        touch.locator('#locale:enabled').wait_for()
+        touch.tap('#secant-toggle')
+        assert touch.locator('#secant-toggle').get_attribute('aria-checked')=='true'
+        touch.set_viewport_size({'width':844,'height':390})
+        assert touch.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        touch.evaluate("localStorage.setItem('mechlabs.workbenchDraft.v1','{')")
+        touch.reload()
+        touch.locator('#locale:enabled').wait_for()
+        touch.fill('#input-load','8')
+        assert touch.evaluate("localStorage.getItem('mechlabs.workbenchDraft.v1')")=='{'
+        print('PASS touch, rotate, reduced motion setting, malformed draft preserved')
     assert not violations, violations
     assert not errors and all(x[-1]<=x[2] for x in results)

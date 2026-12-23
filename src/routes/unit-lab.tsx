@@ -163,7 +163,6 @@ function UnitLabPage() {
                 id="force-value-input"
                 type="text"
                 inputMode="decimal"
-                step="any"
                 value={forceInput}
                 onChange={(e) => setForceInput(e.target.value)}
                 aria-invalid={forceNum === null}
@@ -234,7 +233,6 @@ function UnitLabPage() {
                 id="stress-value-input"
                 type="text"
                 inputMode="decimal"
-                step="any"
                 value={stressInput}
                 onChange={(e) => setStressInput(e.target.value)}
                 aria-invalid={stressNum === null}
@@ -307,7 +305,6 @@ function UnitLabPage() {
                 id="length-value-input"
                 type="text"
                 inputMode="decimal"
-                step="any"
                 value={lengthInput}
                 onChange={(e) => setLengthInput(e.target.value)}
                 aria-invalid={lengthNum === null}

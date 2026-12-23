@@ -328,7 +328,7 @@ const translations: Record<string, string> = {
   "Original gauge length L0 must be > 0 mm.": "Panjang ukur L₀ harus > 0 mm.",
   "Enter a finite number for extension ΔL.": "Masukkan angka untuk pertambahan panjang ΔL.",
   "Extension ΔL must be ≥ 0 mm.": "Pertambahan panjang ΔL harus ≥ 0 mm.",
-  ". It is": " . Proyek ini",
+  ". It is": ". Proyek ini",
   ". Clearing site data or using private browsing removes local records—export CSV copies for lab reports you need to keep permanently.":
     ". Menghapus data situs atau menutup sesi privat dapat menghilangkan arsip. Ekspor CSV untuk menyimpan salinan.",
   "Stored data is invalid. Original preserved.":

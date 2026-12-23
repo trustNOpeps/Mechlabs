@@ -55,6 +55,11 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
   useEffect(() => setReady(true), []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  useEffect(() => {
+    const page = NAV_ITEMS.find((entry) => entry.to === pathname);
+    if (page) document.title = t(page.label) + " | MechLabs";
+  }, [pathname, t]);
+
   const isActive = (to: NavItem["to"]) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
 
   return (

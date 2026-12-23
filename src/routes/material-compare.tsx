@@ -82,7 +82,11 @@ function MaterialComparePage() {
       return;
     }
     setEditingId(rec.id);
-    setNameStr(rec.name.includes("(Placeholder") ? "" : rec.name);
+    setNameStr(
+      makePlaceholderMaterials().some((entry) => entry.id === rec.id && entry.name === rec.name)
+        ? ""
+        : rec.name,
+    );
     setDensityStr(rec.densityKgM3 !== null ? String(rec.densityKgM3) : "");
     setModulusStr(rec.youngsModulusGPa !== null ? String(rec.youngsModulusGPa) : "");
     setYieldStr(rec.yieldStrengthMPa !== null ? String(rec.yieldStrengthMPa) : "");
@@ -129,26 +133,22 @@ function MaterialComparePage() {
     e.preventDefault();
     const cleanName = nameStr.trim();
     if (!cleanName) {
-      setFormError(t("Material name is required."));
+      setFormError("Material name is required.");
       return;
     }
     const dRes = parseOptionalPositive(densityStr);
     if (!dRes.ok) {
-      setFormError(id ? "Massa jenis harus positif atau kosong." : `Density: ${dRes.msg}`);
+      setFormError("density");
       return;
     }
     const eRes = parseOptionalPositive(modulusStr);
     if (!eRes.ok) {
-      setFormError(
-        id ? "Modulus Young harus positif atau kosong." : `Young's modulus: ${eRes.msg}`,
-      );
+      setFormError("modulus");
       return;
     }
     const yRes = parseOptionalPositive(yieldStr);
     if (!yRes.ok) {
-      setFormError(
-        id ? "Kekuatan luluh harus positif atau kosong." : `Yield strength: ${yRes.msg}`,
-      );
+      setFormError("yield");
       return;
     }
     setFormError(null);
@@ -321,7 +321,7 @@ function MaterialComparePage() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`${id ? "Ubah" : "Edit"} ${rec.name}`}
+                        aria-label={`${id ? "Ubah" : "Edit"} ${rec.id.startsWith("placeholder") ? t(rec.name) : rec.name}`}
                         onClick={() => loadIntoForm(rec)}
                       >
                         <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -330,7 +330,7 @@ function MaterialComparePage() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`${id ? "Hapus" : "Delete"} ${rec.name}`}
+                        aria-label={`${id ? "Hapus" : "Delete"} ${rec.id.startsWith("placeholder") ? t(rec.name) : rec.name}`}
                         onClick={() => handleDeleteRecord(rec.id)}
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -375,8 +375,6 @@ function MaterialComparePage() {
                   id="mat-density"
                   type="text"
                   inputMode="decimal"
-                  step="any"
-                  min="0"
                   value={densityStr}
                   onChange={(e) => setDensityStr(e.target.value)}
                   placeholder={t("Optional")}
@@ -391,8 +389,6 @@ function MaterialComparePage() {
                   id="mat-modulus"
                   type="text"
                   inputMode="decimal"
-                  step="any"
-                  min="0"
                   value={modulusStr}
                   onChange={(e) => setModulusStr(e.target.value)}
                   placeholder={t("Optional")}
@@ -407,8 +403,6 @@ function MaterialComparePage() {
                   id="mat-yield"
                   type="text"
                   inputMode="decimal"
-                  step="any"
-                  min="0"
                   value={yieldStr}
                   onChange={(e) => setYieldStr(e.target.value)}
                   placeholder={t("Optional")}
@@ -429,7 +423,13 @@ function MaterialComparePage() {
               />
             </div>
 
-            {formError && <p className="text-xs text-destructive font-medium">{formError}</p>}
+            {formError && (
+              <p role="alert" className="text-xs text-destructive font-medium">
+                {formError === "Material name is required."
+                  ? t(formError)
+                  : `${t(formError === "density" ? "Density ρ" : formError === "modulus" ? "Young's Modulus E" : "Yield Strength σ_y")}: ${t("Must be empty or a finite number > 0.")}`}
+              </p>
+            )}
 
             <Button type="submit" variant="cyan" className="w-full">
               {editingId ? t("Save Changes to Record") : t("Add User Material Record")}

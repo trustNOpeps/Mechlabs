@@ -162,6 +162,16 @@ function WorkbenchPage() {
       );
       return;
     }
+    const last = points.at(-1);
+    if (
+      last &&
+      last.loadN === liveCalc.loadN &&
+      last.extensionMm === liveCalc.extensionMm &&
+      !window.confirm(
+        id ? "Tambahkan pengukuran yang sama lagi?" : "Add this identical measurement again?",
+      )
+    )
+      return;
     const newPoint: ExperimentPoint = {
       ...liveCalc,
       id: `pt-${Date.now()}-${points.length + 1}`,
@@ -190,7 +200,7 @@ function WorkbenchPage() {
     )
       return;
     const synthetic = buildSyntheticDataset(showSecant);
-    setRunName(t("Synthetic Educational Curve (Not Measured)"));
+    setRunName("ML-DEMO-01");
     setPoints(synthetic);
     setAreaUnit("mm2");
     setAreaStr("50");
@@ -363,8 +373,6 @@ function WorkbenchPage() {
                 id="input-load"
                 type="text"
                 inputMode="decimal"
-                step="any"
-                min="0"
                 value={loadStr}
                 onChange={(e) => setLoadStr(e.target.value)}
                 aria-invalid={!validation.ok && Boolean(validation.errors.load)}
@@ -416,8 +424,6 @@ function WorkbenchPage() {
                 id="input-area"
                 type="text"
                 inputMode="decimal"
-                step="any"
-                min="0"
                 value={areaStr}
                 onChange={(e) => setAreaStr(e.target.value)}
                 aria-invalid={!validation.ok && Boolean(validation.errors.area)}
@@ -441,8 +447,6 @@ function WorkbenchPage() {
                   id="input-l0"
                   type="text"
                   inputMode="decimal"
-                  step="any"
-                  min="0"
                   value={gaugeLengthStr}
                   onChange={(e) => setGaugeLengthStr(e.target.value)}
                   aria-invalid={!validation.ok && Boolean(validation.errors.gaugeLength)}
@@ -466,8 +470,6 @@ function WorkbenchPage() {
                   id="input-dl"
                   type="text"
                   inputMode="decimal"
-                  step="any"
-                  min="0"
                   value={extensionStr}
                   onChange={(e) => setExtensionStr(e.target.value)}
                   aria-invalid={!validation.ok && Boolean(validation.errors.extension)}

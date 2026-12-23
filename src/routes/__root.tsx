@@ -92,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Browser-local undergraduate mechanical engineering workbench for tensile stress-strain analysis, unit conversions, and user-entered material comparison.",
       },
-      { name: "author", content: "haammkaki (haammkaki)" },
+      { name: "author", content: "haammkaki" },
       { property: "og:title", content: "MechLabs — Engineering Learning Workbench" },
       {
         property: "og:description",

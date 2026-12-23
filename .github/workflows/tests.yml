@@ -79,3 +79,35 @@ jobs:
           path: |
             /tmp/mobile.json
             /tmp/desktop.json
+
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Browser matrix
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps "$ENGINE"
+          npm install --prefix /tmp/mlqa --no-audit --no-fund axe-core@4.11.0 wrangler@4.75.0
+          /tmp/mlqa/node_modules/.bin/wrangler dev --local --config .output/server/wrangler.json --port 4173 >/tmp/mechlabs.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 12 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          python qa/check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-${{ matrix.engine }}
+          retention-days: 7
+          path: qa-output/
