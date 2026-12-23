@@ -274,3 +274,25 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+#secant-toggle {
+  min-height: 26px;
+}
+header nav a,
+aside a {
+  min-height: 28px;
+}
+
+/* Keep native select intrinsic sizing within the grid on WebKit. */
+#select-mat-a,
+#select-mat-b {
+  min-width: 0;
+  width: 100%;
+  inline-size: 100%;
+  display: block;
+  text-overflow: ellipsis;
+}
+#main-workspace :is(dd, dl, .grid > *, .flex > div) {
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}

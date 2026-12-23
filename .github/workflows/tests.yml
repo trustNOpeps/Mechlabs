@@ -70,6 +70,7 @@ jobs:
             if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
             npx --yes lighthouse@12.8.2 http://127.0.0.1:4180/ "${flags[@]}" --quiet --chrome-flags="--headless" --output=json --output-path="/tmp/$mode.json"
             node -e "const r=require('/tmp/$mode.json');console.log('$mode',Object.values(r.categories).map(c=>[c.id,c.score]),r.audits['largest-contentful-paint'].numericValue,r.audits['cumulative-layout-shift'].numericValue,Object.values(r.audits).filter(a=>a.score===0).map(a=>a.id))"
+            node -e "const r=require('/tmp/$mode.json');for(const k of ['target-size','errors-in-console','layout-shifts']) console.log(k,JSON.stringify(r.audits[k]?.details?.items)?.slice(0,1200))"
           done
       - uses: actions/upload-artifact@v4
         if: always()

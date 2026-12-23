@@ -31,6 +31,8 @@ with sync_playwright() as pw:
                 p.set_viewport_size(dict(width=w,height=h))
                 p.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))")
                 width = p.evaluate("document.documentElement.scrollWidth")
+                if width>w:
+                    print('overflow details',route,w,p.evaluate("""Array.from(document.querySelectorAll('main *')).filter(el=>el.getBoundingClientRect().right>innerWidth).map(el=>[el.tagName,el.id,el.className,el.getBoundingClientRect().right]).slice(0,6)"""))
                 results.append([route,lang,w,h,width])
                 if width>w or w in [360,844,768,1366,1920]:
                     p.screenshot(path=str(out/f'{route or "home"}-{lang}-{w}.png'), full_page=True)
@@ -102,6 +104,7 @@ with sync_playwright() as pw:
         assert p.locator('tbody tr').count()==1
         p.get_by_text('Muat kurva sintetis' if lang=='id' else 'Load Synthetic Sample Curve',exact=True).click()
         assert p.locator('tbody tr').count()==8
+        p.locator('.recharts-line').first.wait_for(state='attached')
         p.locator('main button[type=submit]').first.click()
         assert p.locator('tbody tr').count()==8
         p.goto('http://127.0.0.1:4173/unit-lab')

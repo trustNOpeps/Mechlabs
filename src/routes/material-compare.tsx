@@ -469,7 +469,9 @@ function MaterialComparePage() {
               >
                 {materials.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.id.startsWith("placeholder") ? t(m.name) : m.name}
+                    {makePlaceholderMaterials().some((x) => x.name === m.name && x.id === m.id)
+                      ? (id ? "Spesimen " : "Specimen ") + m.id.slice(-1).toUpperCase()
+                      : m.name}
                   </option>
                 ))}
               </select>
@@ -487,7 +489,9 @@ function MaterialComparePage() {
               >
                 {materials.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.id.startsWith("placeholder") ? t(m.name) : m.name}
+                    {makePlaceholderMaterials().some((x) => x.name === m.name && x.id === m.id)
+                      ? (id ? "Spesimen " : "Specimen ") + m.id.slice(-1).toUpperCase()
+                      : m.name}
                   </option>
                 ))}
               </select>

@@ -1,31 +1,13 @@
+import { lazy, Suspense } from "react";
 import { useLanguage } from "@/lib/language";
-import {
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { formatEngNumber, type ExperimentPoint } from "@/lib/engineering";
+import type { ExperimentPoint } from "@/lib/engineering";
 
-interface ChartDatum {
-  order: number;
-  strain: number;
-  strainPercent: number;
-  stressMPa: number;
-  loadInput: number;
-  loadUnit: string;
-  areaMm2: number;
-  gaugeLengthMm: number;
-  extensionMm: number;
-  isSynthetic: boolean;
-}
+const Plot = lazy(() =>
+  import("./StressStrainPlot").then(({ StressStrainPlot }) => ({ default: StressStrainPlot })),
+);
 
 export function StressStrainChart({ points }: { points: ExperimentPoint[] }) {
-  const { t } = useLanguage();
+  const { t, id } = useLanguage();
   if (points.length === 0) {
     return (
       <div className="eng-grid-bg flex h-72 w-full flex-col items-center justify-center rounded border border-dashed border-border p-6 text-center">
@@ -39,126 +21,15 @@ export function StressStrainChart({ points }: { points: ExperimentPoint[] }) {
     );
   }
 
-  const sortedData: ChartDatum[] = [...points]
-    .map((pt, i) => ({
-      order: i + 1,
-      strain: pt.strain,
-      strainPercent: pt.strainPercent,
-      stressMPa: pt.stressMPa,
-      loadInput: pt.loadInput,
-      loadUnit: pt.loadUnit,
-      areaMm2: pt.areaMm2,
-      gaugeLengthMm: pt.gaugeLengthMm,
-      extensionMm: pt.extensionMm,
-      isSynthetic: Boolean(pt.isSynthetic),
-    }))
-    .sort((a, b) => a.strainPercent - b.strainPercent);
-
-  const hasSynthetic = sortedData.some((d) => d.isSynthetic);
-
   return (
-    <div className="space-y-2">
-      <div className="h-80 w-full eng-grid-bg rounded border border-border p-2 sm:p-3">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={sortedData} margin={{ top: 14, right: 22, bottom: 26, left: 10 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis
-              type="number"
-              dataKey="strainPercent"
-              domain={[0, "auto"]}
-              tickFormatter={(v: number) => formatEngNumber(v, 3)}
-              tick={{ fontSize: 11, fontFamily: "var(--font-mono)", fill: "var(--foreground)" }}
-              stroke="var(--foreground)"
-              label={{
-                value: t("Derived Engineering Strain ε (%)"),
-                position: "insideBottom",
-                offset: -14,
-                style: {
-                  fontSize: 11,
-                  fontFamily: "var(--font-mono)",
-                  fill: "var(--muted-foreground)",
-                },
-              }}
-            />
-            <YAxis
-              type="number"
-              dataKey="stressMPa"
-              domain={[0, "auto"]}
-              tickFormatter={(v: number) => formatEngNumber(v, 4)}
-              tick={{ fontSize: 11, fontFamily: "var(--font-mono)", fill: "var(--foreground)" }}
-              stroke="var(--foreground)"
-              label={{
-                value: t("Derived Stress σ (MPa)"),
-                angle: -90,
-                position: "insideLeft",
-                style: {
-                  textAnchor: "middle",
-                  fontSize: 11,
-                  fontFamily: "var(--font-mono)",
-                  fill: "var(--muted-foreground)",
-                },
-              }}
-            />
-            <Tooltip
-              content={({ active, payload }) => {
-                const item = payload?.[0]?.payload as ChartDatum | undefined;
-                if (!active || !item) return null;
-                return (
-                  <div className="rounded border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-sm">
-                    <div className="flex items-center justify-between gap-3 border-b border-border pb-1 font-mono">
-                      <span className="font-semibold">
-                        {t("Point #")}
-                        {item.order}
-                      </span>
-                      <span className="text-[10px] uppercase text-muted-foreground">
-                        {item.isSynthetic ? t("Synthetic Demo") : t("User Input")}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 space-y-0.5 font-mono text-[11px]">
-                      <p className="text-muted-foreground">
-                        {t("Entered: F=")}
-                        {formatEngNumber(item.loadInput, 5)} {item.loadUnit}, ΔL=
-                        {formatEngNumber(item.extensionMm, 5)} mm
-                      </p>
-                      <p className="text-muted-foreground">
-                        {t("Geometry: A₀=")}
-                        {formatEngNumber(item.areaMm2, 5)} mm², L₀=
-                        {formatEngNumber(item.gaugeLengthMm, 5)} mm
-                      </p>
-                      <p className="pt-1 font-semibold text-foreground">
-                        {t("Derived σ:")} {formatEngNumber(item.stressMPa, 5)} MPa
-                      </p>
-                      <p className="font-semibold text-foreground">
-                        {t("Derived ε:")} {formatEngNumber(item.strain, 5)} (
-                        {formatEngNumber(item.strainPercent, 4)}%)
-                      </p>
-                    </div>
-                  </div>
-                );
-              }}
-            />
-            <Legend
-              verticalAlign="top"
-              height={26}
-              wrapperStyle={{ fontSize: 11, fontFamily: "var(--font-mono)" }}
-            />
-            <Line
-              name={
-                hasSynthetic
-                  ? t("Engineering σ vs. ε (contains synthetic demo points)")
-                  : t("Engineering σ (MPa) vs. ε (%) — sorted by strain")
-              }
-              type="linear"
-              dataKey="stressMPa"
-              stroke="var(--cyan)"
-              strokeWidth={2.25}
-              dot={{ r: 4, fill: "var(--foreground)", stroke: "var(--cyan)", strokeWidth: 1.5 }}
-              activeDot={{ r: 6, fill: "var(--amber)", stroke: "var(--foreground)" }}
-              isAnimationActive={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <div className="eng-grid-bg h-72 p-6" role="status">
+          {id ? "Memuat grafik…" : "Loading chart…"}
+        </div>
+      }
+    >
+      <Plot points={points} />
+    </Suspense>
   );
 }
