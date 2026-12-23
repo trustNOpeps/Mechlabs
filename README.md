@@ -2,7 +2,7 @@
 
 **Independent educational project** by **[haammkaki](https://github.com/trustNOpeps)**.
 
-**[Live demo](https://mechlabs-engineering.lovable.app/)** · [Portfolio case study](https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/mechlabs.md)
+**[Live demo](https://mechlabs-workbench.vercel.app/)** · [Portfolio case study](https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/mechlabs.md)
 
 [English and Indonesian guide](docs/workbench.md) · [Release checks](docs/release.md)
 
@@ -30,10 +30,10 @@ bun run build
 bun run dev
 ```
 
-This branch extends a **one-time source snapshot** of the Lovable project as of November 2026, not an automatically synced branch. The separately managed Lovable demo is linked above. The live app can change independently until GitHub sync is connected.
+The English and Indonesian workbench is deployed separately on Vercel. The [original Lovable demo](https://mechlabs-engineering.lovable.app/) remains available for old records. Browser storage is specific to each origin. Export any old measurements there before changing sites. [Release evidence](docs/verified.md).
 
 ## Engineering limits
 
 For learning only. No ASTM/ISO certification, laboratory affiliation or safety-critical use. Browser-local data is not cloud-backed. The optional ratio σ/ε is a single-point secant slope, not a verified Young's modulus.
 
-The source includes deterministic engineering unit tests. See this repository's [standalone test and build workflow](.github/workflows/tests.yml) and its [Actions runs](https://github.com/trustNOpeps/mechlabs/actions) for the current results. The original [portfolio CI](https://github.com/trustNOpeps/trustNOpeps/blob/main/.github/workflows/mechlabs-ci.yml) also covered the snapshot before extraction. The public Lovable deployment may change independently of this archived source snapshot.
+The source includes deterministic engineering unit tests. See this repository's [standalone test and build workflow](.github/workflows/tests.yml) and its [Actions runs](https://github.com/trustNOpeps/mechlabs/actions) for the current results. The original [portfolio CI](https://github.com/trustNOpeps/trustNOpeps/blob/main/.github/workflows/mechlabs-ci.yml) also covered the snapshot before extraction. The Vercel release uses the Nitro vercel preset. Git pushes do not update it automatically.
