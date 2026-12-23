@@ -36,3 +36,16 @@ jobs:
         with:
           name: mech-os-advanced-browser-evidence
           path: experiments/mech-os/mech-os-advanced-*.png
+
+      - name: MechLabs responsive checks
+        run: |
+          bun run dev --host 127.0.0.1 --port 4173 > /tmp/mechlabs.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 12 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          python qa/check.py || { tail -30 /tmp/mechlabs.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workbench-layout
+          retention-days: 1
+          path: qa-output/
