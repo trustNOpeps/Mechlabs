@@ -5,7 +5,7 @@ engine = os.getenv('ENGINE','chromium')
 out = pathlib.Path('qa-output') / engine
 out.mkdir(exist_ok=True,parents=True)
 with sync_playwright() as pw:
-    browser = getattr(pw,engine).launch(**({'executable_path':os.getenv('MECHOS_CHROMIUM')} if engine=='chromium' else {}))
+    browser = pw.chromium.launch(channel="msedge") if engine=="msedge" else getattr(pw,engine).launch(**({'executable_path':os.getenv('MECHOS_CHROMIUM')} if engine=='chromium' else {}))
     p = browser.new_page()
     p.set_default_timeout(15000)
     errors = []
@@ -33,6 +33,7 @@ with sync_playwright() as pw:
                 width = p.evaluate("document.documentElement.scrollWidth")
                 if width>w:
                     print('overflow details',route,w,p.evaluate("""Array.from(document.querySelectorAll('main *')).filter(el=>el.getBoundingClientRect().right>innerWidth).map(el=>[el.tagName,el.id,el.className,el.getBoundingClientRect().right]).slice(0,6)"""))
+                assert p.evaluate("Array.from(document.querySelectorAll('button[aria-pressed]')).every(b=>b.offsetWidth>=24 && b.offsetHeight>=24)"),(route,lang,w)
                 results.append([route,lang,w,h,width])
                 if width>w or w in [360,844,768,1366,1920]:
                     p.screenshot(path=str(out/f'{route or "home"}-{lang}-{w}.png'), full_page=True)
@@ -70,6 +71,8 @@ with sync_playwright() as pw:
         p.keyboard.press('Space')
         assert p.locator('#secant-toggle').get_attribute('aria-checked')=='true'
         p.keyboard.press('Space')
+        p.fill('#run-name-input','Sample' * 50)
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.fill('#input-area','0')
         assert p.locator('#input-area').get_attribute('aria-invalid')=='true'
         p.fill('#input-area','50')
@@ -107,6 +110,14 @@ with sync_playwright() as pw:
         p.locator('.recharts-line').first.wait_for(state='attached')
         p.locator('main button[type=submit]').first.click()
         assert p.locator('tbody tr').count()==8
+        p.goto('http://127.0.0.1:4173/saved-runs')
+        p.get_by_text('Ganti nama' if lang=='id' else 'Rename',exact=True).click()
+        p.get_by_label('Nama percobaan baru' if lang=='id' else 'New run name').fill('Series B')
+        p.get_by_role('button',name='Simpan' if lang=='id' else 'Save',exact=True).click()
+        p.get_by_text('Series B',exact=True).first.wait_for()
+        p.get_by_role('button',name='Hapus' if lang=='id' else 'Delete',exact=True).click()
+        p.get_by_role('button',name='Ya, hapus' if lang=='id' else 'Confirm Delete',exact=True).click()
+        p.wait_for_function('JSON.parse(localStorage.getItem("mechlabs.savedRuns.v1")).length===0')
         p.goto('http://127.0.0.1:4173/unit-lab')
         p.wait_for_load_state('networkidle')
         p.fill('#force-value-input','abc')
@@ -120,6 +131,14 @@ with sync_playwright() as pw:
         p.reload()
         p.wait_for_load_state('networkidle')
         assert p.input_value('#mat-name')=='QA sample'
+        p.get_by_role('button',name='Tambah material' if lang=='id' else 'New Blank Record',exact=True).click()
+        p.fill('#mat-name','QA B')
+        p.fill('#mat-density','2700')
+        p.fill('#mat-prov','Simulation')
+        p.locator('main button[type=submit]').first.click()
+        p.select_option('#select-mat-b',label='QA B')
+        p.locator('.recharts-bar').first.wait_for(state='attached')
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         print('PASS',lang,'input, language, refresh, save, export, archive, conversion, materials',flush=True)
     if engine=='chromium':
         touch = browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='reduce')

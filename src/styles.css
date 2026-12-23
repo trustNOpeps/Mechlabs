@@ -296,3 +296,12 @@ aside a {
   overflow-wrap: anywhere;
   min-inline-size: 0;
 }
+
+#main-workspace [role="group"] button[aria-pressed] {
+  min-width: 36px;
+}
+@media (pointer: coarse) {
+  #main-workspace [role="group"] button[aria-pressed] {
+    min-width: 44px;
+  }
+}
