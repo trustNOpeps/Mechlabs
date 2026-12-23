@@ -98,8 +98,12 @@ export function validateTensileInputs(raw: {
   const section = areaValue! * (raw.areaUnit === "m2" ? 1e6 : 1);
   const strain = extensionMm! / gaugeLengthMm!;
   const stress = force / section;
-  if (![force, section, strain * 100, stress, strain ? stress / strain : 0].every(Number.isFinite)
-      || (force > 0 && !stress) || (extensionMm! > 0 && !strain) || (stress && strain && !(stress / strain / 1000))) {
+  if (
+    ![force, section, strain * 100, stress, strain ? stress / strain : 0].every(Number.isFinite) ||
+    (force > 0 && !stress) ||
+    (extensionMm! > 0 && !strain) ||
+    (stress && strain && !(stress / strain / 1000))
+  ) {
     return { ok: false, errors: { load: "Outside numeric range." } };
   }
   return {
@@ -254,8 +258,10 @@ export function buildSyntheticDataset(includeSecantModulus: boolean): Experiment
 }
 
 function escapeCsvCell(value: string | number): string {
-  const str = typeof value === "string" && /^[\s\u0000-\u001f]*[=+\-@＝＋－＠]/u.test(value)
-    ? "'" + value : String(value);
+  const str =
+    typeof value === "string" && /^[\s\p{Cc}]*[=+\-@＝＋－＠]/u.test(value)
+      ? "'" + value
+      : String(value);
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -296,7 +302,7 @@ export function buildExperimentCsv(runName: string, points: ExperimentPoint[]): 
     pt.stressMPa,
     pt.strain,
     pt.strainPercent,
-    pt.secantModulusGPa !== null ? Number(pt.secantModulusGPa.toPrecision(6)) : "",
+    pt.secantModulusGPa !== null ? pt.secantModulusGPa : "",
   ]);
 
   return [headers.join(","), ...rows.map((r) => r.map(escapeCsvCell).join(","))].join("\n");
@@ -308,5 +314,5 @@ export function sanitizeCsvFilename(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9-_]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return `${slug || "mechlabs-experiment"}.csv`;
+  return `${slug.slice(0, 120) || "mechlabs-experiment"}.csv`;
 }

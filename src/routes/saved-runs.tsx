@@ -91,7 +91,11 @@ function SavedRunsPage() {
     const next = runs.map((r) => (r.id === id ? { ...r, name: trimmed, updatedAt: now } : r));
     if (persistRuns(next)) {
       setRenamingId(null);
-      toast.success(document.documentElement.lang==="id" ? `Nama diubah menjadi ${trimmed}.` : `Renamed run to "${trimmed}".`);
+      toast.success(
+        document.documentElement.lang === "id"
+          ? `Nama diubah menjadi ${trimmed}.`
+          : `Renamed run to "${trimmed}".`,
+      );
     }
   };
 
@@ -100,7 +104,9 @@ function SavedRunsPage() {
     const target = pendingDelete;
     const next = runs.filter((r) => r.id !== target.id);
     if (persistRuns(next)) {
-      toast.message(id ? `${target.name} dihapus.` : `Deleted "${target.name}" from browser storage.`);
+      toast.message(
+        id ? `${target.name} dihapus.` : `Deleted "${target.name}" from browser storage.`,
+      );
     }
     setPendingDelete(null);
   };
@@ -113,9 +119,19 @@ function SavedRunsPage() {
   };
 
   const handleOpenInWorkbench = (run: SavedRun) => {
-    const previous=readJsonStorage(STORAGE_KEYS.activeWorkbench,()=>({points:[]}));
-    if(!previous.ok){setStorageError(previous.error);return;}
-    if(!window.confirm(id?"Ganti draf uji tarik dengan percobaan ini?":"Replace your workbench draft with this run?")) return;
+    const previous = readJsonStorage(STORAGE_KEYS.activeWorkbench, () => ({ points: [] }));
+    if (!previous.ok) {
+      setStorageError(previous.error);
+      return;
+    }
+    if (
+      !window.confirm(
+        id
+          ? "Ganti draf uji tarik dengan percobaan ini?"
+          : "Replace your workbench draft with this run?",
+      )
+    )
+      return;
     const res = writeJsonStorage(STORAGE_KEYS.activeWorkbench, {
       runName: run.name,
       points: run.points,
@@ -134,18 +150,30 @@ function SavedRunsPage() {
       <header className="border-b border-border pb-4 space-y-1">
         <p className="eng-label">{t("MODULE 04 · BROWSER-LOCAL EXPERIMENT ARCHIVE")}</p>
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-          {t("Saved Runs")}</h1>
+          {t("Saved Runs")}
+        </h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          {t("Review, rename, export to CSV, or delete saved tensile experiments. Runs survive page refreshes on this browser profile without any cloud account or server transmission.")}</p>
+          {t(
+            "Review, rename, export to CSV, or delete saved tensile experiments. Runs survive page refreshes on this browser profile without any cloud account or server transmission.",
+          )}
+        </p>
       </header>
 
       {/* Explicit Privacy & Storage Note */}
       <div className="rounded border border-border bg-surface p-3.5 text-xs text-muted-foreground flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <p>
-          <strong className="font-mono uppercase text-foreground">{t("Privacy & Durability Note:")}</strong>
-          {t("All runs are stored exclusively in this browser's")}{" "}<code className="font-mono">localStorage</code>{t(". Clearing site data or using private browsing removes local records—export CSV copies for lab reports you need to keep permanently.")}</p>
+          <strong className="font-mono uppercase text-foreground">
+            {t("Privacy & Durability Note:")}
+          </strong>
+          {t("All runs are stored exclusively in this browser's")}{" "}
+          <code className="font-mono">localStorage</code>
+          {t(
+            ". Clearing site data or using private browsing removes local records—export CSV copies for lab reports you need to keep permanently.",
+          )}
+        </p>
         <Badge variant="mono" className="self-start sm:self-center shrink-0">
-          {id?"DATA LOKAL":"LOCAL DATA"}</Badge>
+          {id ? "DATA LOKAL" : "LOCAL DATA"}
+        </Badge>
       </div>
 
       {storageError && (
@@ -160,14 +188,19 @@ function SavedRunsPage() {
 
       {!hydrated ? (
         <div className="eng-panel rounded p-8 text-center font-mono text-xs text-muted-foreground">
-          {t("Reading browser localStorage…")}</div>
+          {t("Reading browser localStorage…")}
+        </div>
       ) : runs.length === 0 ? (
         <div className="eng-panel eng-grid-bg rounded p-8 text-center space-y-3">
           <p className="eng-label">{t("Archive Empty")}</p>
-          <h2 className="text-base font-semibold text-foreground">{t("No saved runs in this browser")}</h2>
+          <h2 className="text-base font-semibold text-foreground">
+            {t("No saved runs in this browser")}
+          </h2>
           <p className="mx-auto max-w-md text-xs text-muted-foreground">
             {t("Log tensile measurements in the Engineering Workbench and select")}{" "}
-            <strong className="text-foreground">{t("Save Run to Browser")}</strong> {t("to persist experiments across reloads.")}</p>
+            <strong className="text-foreground">{t("Save Run to Browser")}</strong>{" "}
+            {t("to persist experiments across reloads.")}
+          </p>
           <Button asChild variant="cyan" size="sm">
             <Link to="/">{t("Open Engineering Workbench")}</Link>
           </Button>
@@ -199,7 +232,8 @@ function SavedRunsPage() {
                           onClick={() => handleCommitRename(run.id)}
                         >
                           <Check aria-hidden="true" />
-                          {t("Save")}</Button>
+                          {t("Save")}
+                        </Button>
                         <Button
                           type="button"
                           variant="ghost"
@@ -207,7 +241,8 @@ function SavedRunsPage() {
                           onClick={() => setRenamingId(null)}
                         >
                           <X aria-hidden="true" />
-                          {t("Cancel")}</Button>
+                          {t("Cancel")}
+                        </Button>
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2">
@@ -222,9 +257,10 @@ function SavedRunsPage() {
                       </div>
                     )}
                     <p className="font-mono text-[11px] text-muted-foreground">
-                      {t("Saved")}{" "}{new Date(run.updatedAt).toLocaleString(id?"id-ID":"en-GB")} · {run.points.length}{" "}
-                      {id ? "titik" : run.points.length === 1 ? "point" : "points"} {t("· Peak σ =")}{" "}
-                      {formatEngNumber(peakStress, 5)} {t("MPa · Max ε =")}{" "}
+                      {t("Saved")} {new Date(run.updatedAt).toLocaleString(id ? "id-ID" : "en-GB")}{" "}
+                      · {run.points.length}{" "}
+                      {id ? "titik" : run.points.length === 1 ? "point" : "points"}{" "}
+                      {t("· Peak σ =")} {formatEngNumber(peakStress, 5)} {t("MPa · Max ε =")}{" "}
                       {formatEngNumber(maxStrainPct, 4)}%
                     </p>
                   </div>
@@ -237,7 +273,8 @@ function SavedRunsPage() {
                       onClick={() => handleOpenInWorkbench(run)}
                     >
                       <ArrowUpRight aria-hidden="true" />
-                      {t("Load in Workbench")}</Button>
+                      {t("Load in Workbench")}
+                    </Button>
                     <Button
                       type="button"
                       variant="outline"
@@ -245,7 +282,8 @@ function SavedRunsPage() {
                       onClick={() => handleExportRun(run)}
                     >
                       <Download aria-hidden="true" />
-                      {t("Export CSV (")}{csvName})
+                      {t("Export CSV (")}
+                      {csvName})
                     </Button>
                     {!isRenaming && (
                       <Button
@@ -258,7 +296,8 @@ function SavedRunsPage() {
                         }}
                       >
                         <Pencil aria-hidden="true" />
-                        {t("Rename")}</Button>
+                        {t("Rename")}
+                      </Button>
                     )}
                     <Button
                       type="button"
@@ -267,7 +306,8 @@ function SavedRunsPage() {
                       onClick={() => setPendingDelete(run)}
                     >
                       <Trash2 aria-hidden="true" />
-                      {t("Delete")}</Button>
+                      {t("Delete")}
+                    </Button>
                   </div>
                 </div>
               </article>
@@ -288,7 +328,11 @@ function SavedRunsPage() {
             <AlertDialogDescription>
               {t("This permanently removes")}{" "}
               <strong className="text-foreground">{pendingDelete?.name}</strong> (
-              {pendingDelete?.points.length ?? 0} {t("points) from your browser's localStorage. Export a CSV first if you still need the numbers.")}</AlertDialogDescription>
+              {pendingDelete?.points.length ?? 0}{" "}
+              {t(
+                "points) from your browser's localStorage. Export a CSV first if you still need the numbers.",
+              )}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
@@ -296,7 +340,8 @@ function SavedRunsPage() {
               onClick={handleConfirmDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {t("Confirm Delete")}</AlertDialogAction>
+              {t("Confirm Delete")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

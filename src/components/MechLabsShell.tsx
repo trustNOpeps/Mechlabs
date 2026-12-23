@@ -51,8 +51,8 @@ const NAV_ITEMS: NavItem[] = [
 
 export function MechLabsShell({ children }: { children: ReactNode }) {
   const { t, id, change } = useLanguage();
-  const [ready,setReady]=useState(false);
-  useEffect(()=>setReady(true),[]);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const isActive = (to: NavItem["to"]) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
@@ -63,7 +63,8 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
         href="#main-workspace"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-1.5 focus:text-xs focus:font-mono focus:text-primary-foreground"
       >
-        {t("Skip to main workspace")}</a>
+        {t("Skip to main workspace")}
+      </a>
 
       {/* Slim Top Nav */}
       <header className="lg:sticky top-0 z-30 border-b border-rail-border bg-rail text-rail-foreground">
@@ -85,7 +86,8 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
               /
             </span>
             <span className="font-mono text-[11px] text-rail-muted truncate">
-              {t("by haammkaki")}</span>
+              {t("by haammkaki")}
+            </span>
           </div>
 
           <nav aria-label={t("Primary navigation")} className="hidden lg:flex items-center gap-1">
@@ -107,11 +109,20 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <select id="locale" disabled={!ready} aria-label={id ? "Bahasa" : "Language"} value={id?"id":"en"}
-            onChange={event=>change(event.target.value==="id")}
-            className="h-9 rounded border border-rail-muted bg-rail px-2 text-sm text-rail-foreground focus-visible:outline-2">
-            <option lang="en" value="en">EN</option>
-            <option lang="id" value="id">ID</option>
+          <select
+            id="locale"
+            disabled={!ready}
+            aria-label={id ? "Bahasa" : "Language"}
+            value={id ? "id" : "en"}
+            onChange={(event) => change(event.target.value === "id")}
+            className="h-9 rounded border border-rail-muted bg-rail px-2 text-sm text-rail-foreground focus-visible:outline-2"
+          >
+            <option lang="en" value="en">
+              EN
+            </option>
+            <option lang="id" value="id">
+              ID
+            </option>
           </select>
 
           <div className="hidden 2xl:flex items-center gap-2 font-mono text-[11px] text-rail-muted">
@@ -169,10 +180,15 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
                             : "border-transparent hover:border-border hover:bg-muted/60 text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
+                        <Icon
+                          className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
+                          aria-hidden="true"
+                        />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-xs font-semibold text-foreground">{t(item.label)}</span>
+                            <span className="text-xs font-semibold text-foreground">
+                              {t(item.label)}
+                            </span>
                             <span className="font-mono text-[10px] text-muted-foreground">
                               {item.code}
                             </span>
@@ -198,9 +214,13 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
 
           <div className="space-y-2 border-t border-border pt-3 text-[11px] text-muted-foreground">
             <p className="font-mono text-[10px] uppercase tracking-wider text-foreground">
-              {t("Scope & Traceability")}</p>
+              {t("Scope & Traceability")}
+            </p>
             <p className="leading-relaxed">
-              {t("Independent undergraduate study companion to Tensile Desk. Uncertified calculations; data stays in this browser’s localStorage.")}</p>
+              {t(
+                "Independent undergraduate study companion to Tensile Desk. Uncertified calculations; data stays in this browser’s localStorage.",
+              )}
+            </p>
             <a
               href="https://github.com/trustNOpeps"
               target="_blank"

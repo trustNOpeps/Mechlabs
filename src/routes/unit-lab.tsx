@@ -74,11 +74,24 @@ function UnitLabPage() {
   const [sigFigs, setSigFigs] = useState<number>(6);
 
   const forceRaw = parseFiniteNumber(forceInput);
-  const forceNum = forceRaw !== null && Math.abs(forceRaw)<=1e298 && (!forceRaw || Math.abs(forceRaw)>=1e-298) ? forceRaw : null;
+  const forceNum =
+    forceRaw !== null && Math.abs(forceRaw) <= 1e298 && (!forceRaw || Math.abs(forceRaw) >= 1e-298)
+      ? forceRaw
+      : null;
   const stressRaw = parseFiniteNumber(stressInput);
-  const stressNum = stressRaw !== null && Math.abs(stressRaw)<=1e298 && (!stressRaw || Math.abs(stressRaw)>=1e-298) ? stressRaw : null;
+  const stressNum =
+    stressRaw !== null &&
+    Math.abs(stressRaw) <= 1e298 &&
+    (!stressRaw || Math.abs(stressRaw) >= 1e-298)
+      ? stressRaw
+      : null;
   const lengthRaw = parseFiniteNumber(lengthInput);
-  const lengthNum = lengthRaw !== null && Math.abs(lengthRaw)<=1e298 && (!lengthRaw || Math.abs(lengthRaw)>=1e-298) ? lengthRaw : null;
+  const lengthNum =
+    lengthRaw !== null &&
+    Math.abs(lengthRaw) <= 1e298 &&
+    (!lengthRaw || Math.abs(lengthRaw) >= 1e-298)
+      ? lengthRaw
+      : null;
 
   const forceOut = forceNum !== null ? convertForce(forceNum, forceUnit) : null;
   const stressOut = stressNum !== null ? convertStress(stressNum, stressUnit) : null;
@@ -90,14 +103,19 @@ function UnitLabPage() {
         <div>
           <p className="eng-label">{t("MODULE 02 · DIMENSIONAL CONVERSION LAB")}</p>
           <h1 className="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-            {t("Engineering Unit Lab")}</h1>
+            {t("Engineering Unit Lab")}
+          </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            {t("Real-time bidirectional conversions for axial force, mechanical stress, and specimen length using exact international definitions.")}</p>
+            {t(
+              "Real-time bidirectional conversions for axial force, mechanical stress, and specimen length using exact international definitions.",
+            )}
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Label htmlFor="sig-figs-select" className="eng-label">
-            {t("Significant Figures")}</Label>
+            {t("Significant Figures")}
+          </Label>
           <div
             id="sig-figs-select"
             role="group"
@@ -116,7 +134,8 @@ function UnitLabPage() {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {sf} {t("sf")}</button>
+                {sf} {t("sf")}
+              </button>
             ))}
           </div>
         </div>
@@ -124,20 +143,26 @@ function UnitLabPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Force Converter */}
-        <section aria-labelledby="force-conv-heading" className="eng-panel rounded p-4 sm:p-5 space-y-4">
+        <section
+          aria-labelledby="force-conv-heading"
+          className="eng-panel rounded p-4 sm:p-5 space-y-4"
+        >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 id="force-conv-heading" className="text-sm font-semibold uppercase tracking-wide">
-              {t("Force (N ↔ kN ↔ lbf)")}</h2>
+              {t("Force (N ↔ kN ↔ lbf)")}
+            </h2>
             <Badge variant="cyan">{t("AXIAL LOAD")}</Badge>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="force-value-input" className="text-xs font-medium">
-              {t("Input Force Magnitude")}</Label>
+              {t("Input Force Magnitude")}
+            </Label>
             <div className="flex gap-2">
               <Input
                 id="force-value-input"
-                type="text" inputMode="decimal"
+                type="text"
+                inputMode="decimal"
                 step="any"
                 value={forceInput}
                 onChange={(e) => setForceInput(e.target.value)}
@@ -184,25 +209,31 @@ function UnitLabPage() {
           </div>
 
           <p className="border-t border-border pt-2.5 font-mono text-[11px] text-muted-foreground">
-            {t("Exact factor: 1 lbf = 0.45359237 kg × 9.80665 m/s² =")}{" "}{LBF_IN_NEWTONS} N
+            {t("Exact factor: 1 lbf = 0.45359237 kg × 9.80665 m/s² =")} {LBF_IN_NEWTONS} N
           </p>
         </section>
 
         {/* Stress Converter */}
-        <section aria-labelledby="stress-conv-heading" className="eng-panel rounded p-4 sm:p-5 space-y-4">
+        <section
+          aria-labelledby="stress-conv-heading"
+          className="eng-panel rounded p-4 sm:p-5 space-y-4"
+        >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 id="stress-conv-heading" className="text-sm font-semibold uppercase tracking-wide">
-              {t("Stress (MPa ↔ Pa ↔ GPa ↔ psi)")}</h2>
+              {t("Stress (MPa ↔ Pa ↔ GPa ↔ psi)")}
+            </h2>
             <Badge variant="cyan">{t("PRESSURE / STRESS")}</Badge>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="stress-value-input" className="text-xs font-medium">
-              {t("Input Stress Magnitude")}</Label>
+              {t("Input Stress Magnitude")}
+            </Label>
             <div className="flex gap-2">
               <Input
                 id="stress-value-input"
-                type="text" inputMode="decimal"
+                type="text"
+                inputMode="decimal"
                 step="any"
                 value={stressInput}
                 onChange={(e) => setStressInput(e.target.value)}
@@ -223,7 +254,9 @@ function UnitLabPage() {
               </select>
             </div>
             {stressNum === null && (
-              <p className="text-xs text-destructive">{t("Enter a finite numeric stress value.")}</p>
+              <p className="text-xs text-destructive">
+                {t("Enter a finite numeric stress value.")}
+              </p>
             )}
           </div>
 
@@ -249,25 +282,31 @@ function UnitLabPage() {
           </div>
 
           <p className="border-t border-border pt-2.5 font-mono text-[11px] text-muted-foreground">
-            {t("Exact factor: 1 psi = 1 lbf / (0.0254 m)² ≈")}{" "}{PSI_IN_PASCALS.toFixed(6)} Pa
+            {t("Exact factor: 1 psi = 1 lbf / (0.0254 m)² ≈")} {PSI_IN_PASCALS.toFixed(6)} Pa
           </p>
         </section>
 
         {/* Length Converter */}
-        <section aria-labelledby="length-conv-heading" className="eng-panel rounded p-4 sm:p-5 space-y-4">
+        <section
+          aria-labelledby="length-conv-heading"
+          className="eng-panel rounded p-4 sm:p-5 space-y-4"
+        >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 id="length-conv-heading" className="text-sm font-semibold uppercase tracking-wide">
-              {t("Length (mm ↔ cm ↔ m ↔ in)")}</h2>
+              {t("Length (mm ↔ cm ↔ m ↔ in)")}
+            </h2>
             <Badge variant="cyan">{t("GEOMETRY")}</Badge>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="length-value-input" className="text-xs font-medium">
-              {t("Input Length Magnitude")}</Label>
+              {t("Input Length Magnitude")}
+            </Label>
             <div className="flex gap-2">
               <Input
                 id="length-value-input"
-                type="text" inputMode="decimal"
+                type="text"
+                inputMode="decimal"
                 step="any"
                 value={lengthInput}
                 onChange={(e) => setLengthInput(e.target.value)}
@@ -288,7 +327,9 @@ function UnitLabPage() {
               </select>
             </div>
             {lengthNum === null && (
-              <p className="text-xs text-destructive">{t("Enter a finite numeric length value.")}</p>
+              <p className="text-xs text-destructive">
+                {t("Enter a finite numeric length value.")}
+              </p>
             )}
           </div>
 
@@ -314,7 +355,9 @@ function UnitLabPage() {
           </div>
 
           <p className="border-t border-border pt-2.5 font-mono text-[11px] text-muted-foreground">
-            {t("Exact factor: 1 in =")}{" "}{INCH_IN_MM} {t("mm (1959 international yard and pound agreement)")}</p>
+            {t("Exact factor: 1 in =")} {INCH_IN_MM}{" "}
+            {t("mm (1959 international yard and pound agreement)")}
+          </p>
         </section>
       </div>
     </div>

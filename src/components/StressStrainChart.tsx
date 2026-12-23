@@ -31,7 +31,10 @@ export function StressStrainChart({ points }: { points: ExperimentPoint[] }) {
       <div className="eng-grid-bg flex h-72 w-full flex-col items-center justify-center rounded border border-dashed border-border p-6 text-center">
         <p className="eng-label">{t("XY Plot Canvas · Idle")}</p>
         <p className="mt-2 max-w-md text-sm text-muted-foreground">
-          {t("Add one or more measurements—or load the marked synthetic curve—to plot derived engineering stress σ (MPa) against derived engineering strain ε (%).")}</p>
+          {t(
+            "Add one or more measurements—or load the marked synthetic curve—to plot derived engineering stress σ (MPa) against derived engineering strain ε (%).",
+          )}
+        </p>
       </div>
     );
   }
@@ -103,25 +106,31 @@ export function StressStrainChart({ points }: { points: ExperimentPoint[] }) {
                 return (
                   <div className="rounded border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-sm">
                     <div className="flex items-center justify-between gap-3 border-b border-border pb-1 font-mono">
-                      <span className="font-semibold">{t("Point #")}{item.order}</span>
+                      <span className="font-semibold">
+                        {t("Point #")}
+                        {item.order}
+                      </span>
                       <span className="text-[10px] uppercase text-muted-foreground">
                         {item.isSynthetic ? t("Synthetic Demo") : t("User Input")}
                       </span>
                     </div>
                     <div className="mt-1.5 space-y-0.5 font-mono text-[11px]">
                       <p className="text-muted-foreground">
-                        {t("Entered: F=")}{formatEngNumber(item.loadInput, 5)} {item.loadUnit}, ΔL=
+                        {t("Entered: F=")}
+                        {formatEngNumber(item.loadInput, 5)} {item.loadUnit}, ΔL=
                         {formatEngNumber(item.extensionMm, 5)} mm
                       </p>
                       <p className="text-muted-foreground">
-                        {t("Geometry: A₀=")}{formatEngNumber(item.areaMm2, 5)} mm², L₀=
+                        {t("Geometry: A₀=")}
+                        {formatEngNumber(item.areaMm2, 5)} mm², L₀=
                         {formatEngNumber(item.gaugeLengthMm, 5)} mm
                       </p>
                       <p className="pt-1 font-semibold text-foreground">
-                        {t("Derived σ:")}{" "}{formatEngNumber(item.stressMPa, 5)} MPa
+                        {t("Derived σ:")} {formatEngNumber(item.stressMPa, 5)} MPa
                       </p>
                       <p className="font-semibold text-foreground">
-                        {t("Derived ε:")}{" "}{formatEngNumber(item.strain, 5)} ({formatEngNumber(item.strainPercent, 4)}%)
+                        {t("Derived ε:")} {formatEngNumber(item.strain, 5)} (
+                        {formatEngNumber(item.strainPercent, 4)}%)
                       </p>
                     </div>
                   </div>

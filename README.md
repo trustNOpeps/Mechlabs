@@ -4,7 +4,9 @@
 
 **[Live demo](https://mechlabs-engineering.lovable.app/)** · [Portfolio case study](https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/mechlabs.md)
 
-A small browser-first toolkit for tensile-calculation learning, unit conversions, user-entered material comparisons and local experiment records.
+[English and Indonesian guide](docs/workbench.md) · [Release checks](docs/release.md)
+
+A bilingual, browser-first toolkit for tensile-calculation learning, unit conversions, user-entered material comparisons and local experiment records.
 
 ## Engineering software experiments
 
@@ -28,7 +30,7 @@ bun run build
 bun run dev
 ```
 
-This directory is a **one-time source snapshot** of the Lovable project as of November 2026, not an automatically synced branch. Its deployed version is linked above. The live app can change independently until GitHub sync is connected.
+This branch extends a **one-time source snapshot** of the Lovable project as of November 2026, not an automatically synced branch. The separately managed Lovable demo is linked above. The live app can change independently until GitHub sync is connected.
 
 ## Engineering limits
 

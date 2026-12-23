@@ -81,7 +81,9 @@
   --color-rail-foreground: var(--rail-foreground);
   --color-rail-muted: var(--rail-muted);
   --color-rail-border: var(--rail-border);
-  --font-sans: "IBM Plex Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans:
+    "IBM Plex Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -221,22 +223,54 @@
 
 @utility eng-grid-bg {
   background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px);
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--border) 45%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--border) 45%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 24px 24px;
 }
 
-#main-workspace { overflow-wrap: anywhere; }
-#main-workspace :is(button:not([role="switch"]), a, label, [data-slot="badge"]) { white-space: normal; height: auto; }
-#main-workspace :is(button:not([role="switch"]), a[data-slot="button"]) { min-height: 32px; }
-#main-workspace :is(.flex, .grid) > :not(.shrink-0) { min-width: 0; }
-#main-workspace select { max-width: 100%; }
-#main-workspace :focus-visible { scroll-margin-block: 5rem; }
-@media(max-width: 767px) {
-  #main-workspace :is(input,select) { font-size: 16px; }
-  #main-workspace .flex.items-center { flex-wrap: wrap; }
-  #main-workspace button:not([role="switch"]) { min-height: 44px; }
+#main-workspace {
+  overflow-wrap: anywhere;
 }
-@media(prefers-reduced-motion: reduce) {
-  *,*::before,*::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+#main-workspace :is(button:not([role="switch"]), a, label, [data-slot="badge"]) {
+  white-space: normal;
+  height: auto;
+}
+#main-workspace :is(button:not([role="switch"]), a[data-slot="button"]) {
+  min-height: 32px;
+}
+#main-workspace :is(.flex, .grid) > :not(.shrink-0) {
+  min-width: 0;
+}
+#main-workspace select {
+  max-width: 100%;
+}
+#main-workspace :focus-visible {
+  scroll-margin-block: 5rem;
+}
+@media (max-width: 767px) {
+  #main-workspace :is(input, select) {
+    font-size: 16px;
+  }
+  #main-workspace .flex.items-center {
+    flex-wrap: wrap;
+  }
+  #main-workspace button:not([role="switch"]) {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

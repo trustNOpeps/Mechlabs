@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda e: (print(str(e), flush=True),errors.append(str(e))))
     print(browser.version, os.getenv('GITHUB_SHA'), flush=True)
     results = []
+    violations = []
     for route in ['', 'unit-lab', 'material-compare', 'saved-runs', 'about']:
         p.goto('http://127.0.0.1:4173/' + route)
         p.locator('main h1').wait_for()
@@ -23,6 +24,7 @@ with sync_playwright() as pw:
                 p.wait_for_function("l=>document.documentElement.lang===l",arg=lang)
             p.add_script_tag(path='/tmp/mlqa/node_modules/axe-core/axe.min.js')
             issues=p.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.length,v.nodes[0].target])")
+            violations.extend(issues)
             print('axe',route,lang,issues,flush=True)
             for w,h in [[320,568],[360,800],[375,667],[390,844],[412,915],[430,932],[568,320],[667,375],[812,375],[844,390],[932,430],[768,1024],[820,1180],[1024,768],[1024,1366],[1280,720],[1366,768],[1440,900],[1536,864],[1920,1080],[2560,1440]]:
                 p.set_viewport_size(dict(width=w,height=h))
@@ -82,4 +84,5 @@ with sync_playwright() as pw:
         p.wait_for_load_state('networkidle')
         assert p.input_value('#mat-name')=='QA sample'
         print('PASS',lang,'input, language, refresh, save, export, archive, conversion, materials',flush=True)
+    assert not violations, violations
     assert not errors and all(x[-1]<=x[2] for x in results)

@@ -52,7 +52,7 @@ export const Route = createFileRoute("/")({
 interface DraftState {
   runName: string;
   points: ExperimentPoint[];
-  fields?: [string,"N"|"kN",string,AreaUnit,string,string,boolean];
+  fields?: [string, "N" | "kN", string, AreaUnit, string, string, boolean];
 }
 
 function WorkbenchPage() {
@@ -81,13 +81,24 @@ function WorkbenchPage() {
       setPoints(res.fallback.points);
     } else {
       setRunName(res.data.runName);
-      const fields=res.data.fields;
-      if(Array.isArray(fields) && fields.length===7 && [0,2,4,5].every(i=>typeof fields[i]==="string")
-        && ["N","kN"].includes(fields[1]) && ["mm2","m2"].includes(fields[3]) && typeof fields[6]==="boolean"){
-        setLoadStr(fields[0]); setLoadUnit(fields[1]); setAreaStr(fields[2]); setAreaUnit(fields[3]);
-        setGaugeLengthStr(fields[4]); setExtensionStr(fields[5]); setShowSecant(fields[6]);
+      const fields = res.data.fields;
+      if (
+        Array.isArray(fields) &&
+        fields.length === 7 &&
+        [0, 2, 4, 5].every((i) => typeof fields[i] === "string") &&
+        ["N", "kN"].includes(fields[1]) &&
+        ["mm2", "m2"].includes(fields[3]) &&
+        typeof fields[6] === "boolean"
+      ) {
+        setLoadStr(fields[0]);
+        setLoadUnit(fields[1]);
+        setAreaStr(fields[2]);
+        setAreaUnit(fields[3]);
+        setGaugeLengthStr(fields[4]);
+        setExtensionStr(fields[5]);
+        setShowSecant(fields[6]);
       } else {
-        setShowSecant(res.data.points.some(p=>p.secantModulusMPa !== null));
+        setShowSecant(res.data.points.some((p) => p.secantModulusMPa !== null));
       }
       setPoints(Array.isArray(res.data.points) ? res.data.points : []);
     }
@@ -99,14 +110,25 @@ function WorkbenchPage() {
     const writeRes = writeJsonStorage<DraftState>(STORAGE_KEYS.activeWorkbench, {
       runName,
       points,
-      fields:[loadStr,loadUnit,areaStr,areaUnit,gaugeLengthStr,extensionStr,showSecant],
+      fields: [loadStr, loadUnit, areaStr, areaUnit, gaugeLengthStr, extensionStr, showSecant],
     });
     if (!writeRes.ok) {
       setStorageWarning(writeRes.error);
     } else {
       setStorageWarning(null);
     }
-  }, [runName, points, hydrated, loadStr, loadUnit, areaStr, areaUnit, gaugeLengthStr, extensionStr, showSecant]);
+  }, [
+    runName,
+    points,
+    hydrated,
+    loadStr,
+    loadUnit,
+    areaStr,
+    areaUnit,
+    gaugeLengthStr,
+    extensionStr,
+    showSecant,
+  ]);
 
   const validation = validateTensileInputs({
     load: loadStr,
@@ -125,8 +147,20 @@ function WorkbenchPage() {
       toast.error(t("Fix highlighted input constraints before adding a point."));
       return;
     }
-    if(points.some(p=>p.isSynthetic || Math.abs(p.areaMm2-liveCalc.areaMm2)>1e-12*liveCalc.areaMm2 || p.gaugeLengthMm !== liveCalc.gaugeLengthMm)){
-      toast.error(id?"Simpan dan kosongkan tabel sebelum mengganti spesimen atau beralih dari contoh.":"Save and reset before changing geometry or switching from demo data."); return;
+    if (
+      points.some(
+        (p) =>
+          p.isSynthetic ||
+          Math.abs(p.areaMm2 - liveCalc.areaMm2) > 1e-12 * liveCalc.areaMm2 ||
+          p.gaugeLengthMm !== liveCalc.gaugeLengthMm,
+      )
+    ) {
+      toast.error(
+        id
+          ? "Simpan dan kosongkan tabel sebelum mengganti spesimen atau beralih dari contoh."
+          : "Save and reset before changing geometry or switching from demo data.",
+      );
+      return;
     }
     const newPoint: ExperimentPoint = {
       ...liveCalc,
@@ -138,20 +172,42 @@ function WorkbenchPage() {
       isSynthetic: false,
     };
     setPoints((prev) => [...prev, newPoint]);
-    toast.success(id ? `Pengukuran ke-${points.length+1} ditambahkan.` : `Added measurement #${points.length + 1} to table.`);
+    toast.success(
+      id
+        ? `Pengukuran ke-${points.length + 1} ditambahkan.`
+        : `Added measurement #${points.length + 1} to table.`,
+    );
   };
 
   const handleLoadSynthetic = () => {
-    if(points.length && !window.confirm(id?"Ganti tabel saat ini? Simpan dahulu jika masih diperlukan.":"Replace the current table? Save first if needed.")) return;
+    if (
+      points.length &&
+      !window.confirm(
+        id
+          ? "Ganti tabel saat ini? Simpan dahulu jika masih diperlukan."
+          : "Replace the current table? Save first if needed.",
+      )
+    )
+      return;
     const synthetic = buildSyntheticDataset(showSecant);
     setRunName(t("Synthetic Educational Curve (Not Measured)"));
     setPoints(synthetic);
-    setAreaUnit("mm2"); setAreaStr("50"); setGaugeLengthStr("50");
+    setAreaUnit("mm2");
+    setAreaStr("50");
+    setGaugeLengthStr("50");
     toast.info(t("Loaded synthetic educational dataset (unverified demo numbers)."));
   };
 
   const handleReset = () => {
-    if(points.length && !window.confirm(id?"Ganti tabel saat ini? Simpan dahulu jika masih diperlukan.":"Replace the current table? Save first if needed.")) return;
+    if (
+      points.length &&
+      !window.confirm(
+        id
+          ? "Ganti tabel saat ini? Simpan dahulu jika masih diperlukan."
+          : "Replace the current table? Save first if needed.",
+      )
+    )
+      return;
     setPoints([]);
     setRunName("ML-01");
     toast.message(t("Cleared current workbench experiment table."));
@@ -165,7 +221,11 @@ function WorkbenchPage() {
     const csv = buildExperimentCsv(runName, points);
     const filename = sanitizeCsvFilename(runName);
     downloadCsvFile(filename, csv);
-    toast.success(id ? `${filename} diekspor (${points.length} baris).` : `Exported ${filename} (${points.length} rows).`);
+    toast.success(
+      id
+        ? `${filename} diekspor (${points.length} baris).`
+        : `Exported ${filename} (${points.length} rows).`,
+    );
   };
 
   const handleSaveRun = () => {
@@ -174,10 +234,18 @@ function WorkbenchPage() {
       return;
     }
     const existing = readJsonStorage<SavedRun[]>(STORAGE_KEYS.savedRuns, () => []);
-    if(!existing.ok){setStorageWarning(existing.error);toast.error(t(existing.error));return;}
+    if (!existing.ok) {
+      setStorageWarning(existing.error);
+      toast.error(t(existing.error));
+      return;
+    }
     const list = existing.data;
-    if(list[0]?.name === (runName.trim()||t("Untitled Tensile Run")) && JSON.stringify(list[0].points)===JSON.stringify(points)){
-      toast.info(id?"Percobaan ini sudah tersimpan.":"This run is already saved."); return;
+    if (
+      list[0]?.name === (runName.trim() || t("Untitled Tensile Run")) &&
+      JSON.stringify(list[0].points) === JSON.stringify(points)
+    ) {
+      toast.info(id ? "Percobaan ini sudah tersimpan." : "This run is already saved.");
+      return;
     }
     const now = new Date().toISOString();
     const run: SavedRun = {
@@ -194,7 +262,9 @@ function WorkbenchPage() {
       toast.error(t(writeRes.error));
       return;
     }
-    toast.success(id ? `${run.name} tersimpan di peramban.` : `Saved "${run.name}" to browser localStorage.`);
+    toast.success(
+      id ? `${run.name} tersimpan di peramban.` : `Saved "${run.name}" to browser localStorage.`,
+    );
   };
 
   const containsSynthetic = points.some((p) => p.isSynthetic);
@@ -207,14 +277,19 @@ function WorkbenchPage() {
         <div>
           <p className="eng-label">{t("MODULE 01 · UNIAXIAL TENSILE WORKBENCH")}</p>
           <h1 className="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-            {t("Engineering Stress & Strain Workbench")}</h1>
+            {t("Engineering Stress & Strain Workbench")}
+          </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            {t("Compute nominal stress σ = F / A₀ and nominal strain ε = ΔL / L₀ from original cross-section and gauge geometry. Complements Tensile Desk for undergraduate mechanics coursework.")}</p>
+            {t(
+              "Compute nominal stress σ = F / A₀ and nominal strain ε = ΔL / L₀ from original cross-section and gauge geometry. Complements Tensile Desk for undergraduate mechanics coursework.",
+            )}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="amber" size="sm" onClick={handleLoadSynthetic}>
             <FlaskConical aria-hidden="true" />
-            {t("Load Synthetic Sample Curve")}</Button>
+            {t("Load Synthetic Sample Curve")}
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -223,7 +298,8 @@ function WorkbenchPage() {
             disabled={points.length === 0}
           >
             <RotateCcw aria-hidden="true" />
-            {t("Reset Table")}</Button>
+            {t("Reset Table")}
+          </Button>
         </div>
       </header>
 
@@ -240,10 +316,17 @@ function WorkbenchPage() {
       {/* Primary grid: Inputs + Live Readouts on left, Chart Canvas on right */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Input & Live Readout Panel */}
-        <section aria-labelledby="specimen-inputs-heading" className="eng-panel rounded p-4 sm:p-5 xl:col-span-5 space-y-5">
+        <section
+          aria-labelledby="specimen-inputs-heading"
+          className="eng-panel rounded p-4 sm:p-5 xl:col-span-5 space-y-5"
+        >
           <div className="flex items-center justify-between border-b border-border pb-3">
-            <h2 id="specimen-inputs-heading" className="text-sm font-semibold uppercase tracking-wide">
-              {t("1. Entered Specimen Inputs")}</h2>
+            <h2
+              id="specimen-inputs-heading"
+              className="text-sm font-semibold uppercase tracking-wide"
+            >
+              {t("1. Entered Specimen Inputs")}
+            </h2>
             <Badge variant="mono">{t("INPUT PARAMETERS")}</Badge>
           </div>
 
@@ -252,8 +335,13 @@ function WorkbenchPage() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="input-load" className="text-xs font-medium">
-                  {t("Axial Load")}{" "}<span className="font-mono">F</span> {t("(require F ≥ 0)")}</Label>
-                <div className="inline-flex rounded border border-border bg-muted p-0.5" role="group" aria-label={t("Load unit")}>
+                  {t("Axial Load")} <span className="font-mono">F</span> {t("(require F ≥ 0)")}
+                </Label>
+                <div
+                  className="inline-flex rounded border border-border bg-muted p-0.5"
+                  role="group"
+                  aria-label={t("Load unit")}
+                >
                   {(["N", "kN"] as const).map((u) => (
                     <button
                       key={u}
@@ -273,7 +361,8 @@ function WorkbenchPage() {
               </div>
               <Input
                 id="input-load"
-                type="text" inputMode="decimal"
+                type="text"
+                inputMode="decimal"
                 step="any"
                 min="0"
                 value={loadStr}
@@ -293,8 +382,14 @@ function WorkbenchPage() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="input-area" className="text-xs font-medium">
-                  {t("Original Cross-Sectional Area")}{" "}<span className="font-mono">A₀</span> {t("(require A₀ > 0)")}</Label>
-                <div className="inline-flex rounded border border-border bg-muted p-0.5" role="group" aria-label={t("Area unit")}>
+                  {t("Original Cross-Sectional Area")} <span className="font-mono">A₀</span>{" "}
+                  {t("(require A₀ > 0)")}
+                </Label>
+                <div
+                  className="inline-flex rounded border border-border bg-muted p-0.5"
+                  role="group"
+                  aria-label={t("Area unit")}
+                >
                   {(
                     [
                       { id: "mm2", label: "mm²" },
@@ -319,7 +414,8 @@ function WorkbenchPage() {
               </div>
               <Input
                 id="input-area"
-                type="text" inputMode="decimal"
+                type="text"
+                inputMode="decimal"
                 step="any"
                 min="0"
                 value={areaStr}
@@ -339,7 +435,7 @@ function WorkbenchPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="input-l0" className="text-xs font-medium">
-                  {t("Gauge Length")}{" "}<span className="font-mono">L₀</span> (mm, &gt; 0)
+                  {t("Gauge Length")} <span className="font-mono">L₀</span> (mm, &gt; 0)
                 </Label>
                 <Input
                   id="input-l0"
@@ -364,7 +460,7 @@ function WorkbenchPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="input-dl" className="text-xs font-medium">
-                  {t("Extension")}{" "}<span className="font-mono">ΔL</span> (mm, ≥ 0)
+                  {t("Extension")} <span className="font-mono">ΔL</span> (mm, ≥ 0)
                 </Label>
                 <Input
                   id="input-dl"
@@ -392,7 +488,9 @@ function WorkbenchPage() {
             <div className="rounded border border-border bg-muted/50 p-3 space-y-2">
               <div className="flex items-center justify-between gap-3">
                 <Label htmlFor="secant-toggle" className="text-xs font-medium cursor-pointer">
-                  {t("Compute optional secant ratio")}{" "}<span className="font-mono">E = σ / ε</span> {t("(when ε > 0)")}</Label>
+                  {t("Compute optional secant ratio")} <span className="font-mono">E = σ / ε</span>{" "}
+                  {t("(when ε > 0)")}
+                </Label>
                 <Switch
                   id="secant-toggle"
                   checked={showSecant}
@@ -412,12 +510,16 @@ function WorkbenchPage() {
                 />
               </div>
               <p className="text-[11px] leading-snug text-muted-foreground">
-                {t("Single-point secant estimate, meaningful only in approximately linear elastic region; not verified material modulus.")}</p>
+                {t(
+                  "Single-point secant estimate, meaningful only in approximately linear elastic region; not verified material modulus.",
+                )}
+              </p>
             </div>
 
             <Button type="submit" variant="cyan" className="w-full" disabled={!validation.ok}>
               <Plus aria-hidden="true" />
-              {t("Add Measurement to Experiment Table")}</Button>
+              {t("Add Measurement to Experiment Table")}
+            </Button>
           </form>
 
           {/* Derived Instant Readout */}
@@ -448,7 +550,7 @@ function WorkbenchPage() {
                     <span className="text-xs font-normal text-muted-foreground">mm/mm</span>
                   </p>
                   <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                    {t("Percent elongation:")}{" "}{formatEngNumber(liveCalc.strainPercent, 5)} %
+                    {t("Percent elongation:")} {formatEngNumber(liveCalc.strainPercent, 5)} %
                   </p>
                 </div>
 
@@ -456,7 +558,8 @@ function WorkbenchPage() {
                   <div className="sm:col-span-2 rounded border border-amber bg-amber-soft/70 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <p className="font-mono text-[11px] font-semibold uppercase text-amber-foreground">
-                        {t("Optional Ratio E = σ / ε")}</p>
+                        {t("Optional Ratio E = σ / ε")}
+                      </p>
                       <Badge variant="amber">{t("UNVERIFIED ESTIMATE")}</Badge>
                     </div>
                     {liveCalc.secantModulusGPa !== null && liveCalc.secantModulusMPa !== null ? (
@@ -468,30 +571,44 @@ function WorkbenchPage() {
                       </p>
                     ) : (
                       <p className="mt-1 font-mono text-xs text-muted-foreground">
-                        {t("Undefined at ε = 0 (requires extension ΔL > 0 mm).")}</p>
+                        {t("Undefined at ε = 0 (requires extension ΔL > 0 mm).")}
+                      </p>
                     )}
                     <p className="mt-1 text-[11px] text-amber-foreground">
-                      {t("Single-point secant estimate, meaningful only in approximately linear elastic region; not verified material modulus.")}</p>
+                      {t(
+                        "Single-point secant estimate, meaningful only in approximately linear elastic region; not verified material modulus.",
+                      )}
+                    </p>
                   </div>
                 )}
               </div>
             ) : (
               <p className="rounded border border-dashed border-border p-3 text-xs text-muted-foreground">
-                {t("Enter valid finite specimen numbers (F ≥ 0, A₀ > 0, L₀ > 0, ΔL ≥ 0) to view derived stress and strain.")}</p>
+                {t(
+                  "Enter valid finite specimen numbers (F ≥ 0, A₀ > 0, L₀ > 0, ΔL ≥ 0) to view derived stress and strain.",
+                )}
+              </p>
             )}
           </div>
         </section>
 
         {/* Chart Canvas + Formula Box */}
-        <section aria-labelledby="xy-canvas-heading" className="eng-panel rounded p-4 sm:p-5 xl:col-span-7 flex flex-col justify-between space-y-5">
+        <section
+          aria-labelledby="xy-canvas-heading"
+          className="eng-panel rounded p-4 sm:p-5 xl:col-span-7 flex flex-col justify-between space-y-5"
+        >
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div>
-                <h2 id="xy-canvas-heading" className="text-sm font-semibold uppercase tracking-wide">
-                  {t("XY Engineering Stress–Strain Plot")}</h2>
+                <h2
+                  id="xy-canvas-heading"
+                  className="text-sm font-semibold uppercase tracking-wide"
+                >
+                  {t("XY Engineering Stress–Strain Plot")}
+                </h2>
                 <p className="text-xs text-muted-foreground">
-                  {t("Plots derived σ (MPa) vs. derived ε (%) across")}{" "}{points.length} {t("logged")}{" "}
-                  {points.length === 1 ? t("point") : t("points")}.
+                  {t("Plots derived σ (MPa) vs. derived ε (%) across")} {points.length}{" "}
+                  {t("logged")} {points.length === 1 ? t("point") : t("points")}.
                 </p>
               </div>
               {containsSynthetic && (
@@ -509,17 +626,26 @@ function WorkbenchPage() {
               <div>
                 <p className="font-mono font-semibold text-foreground">σ = F / A₀</p>
                 <p className="mt-0.5 text-muted-foreground">
-                  {t("1 kN = 10³ N; 1 m² = 10⁶ mm². Dividing N by mm² yields N/mm² = 1 MPa (10⁶ Pa) directly.")}</p>
+                  {t(
+                    "1 kN = 10³ N; 1 m² = 10⁶ mm². Dividing N by mm² yields N/mm² = 1 MPa (10⁶ Pa) directly.",
+                  )}
+                </p>
               </div>
               <div>
                 <p className="font-mono font-semibold text-foreground">ε = ΔL / L₀</p>
                 <p className="mt-0.5 text-muted-foreground">
-                  {t("Dimensionless ratio (mm/mm) referencing original gauge length L₀; ε(%) = 100 · ε.")}</p>
+                  {t(
+                    "Dimensionless ratio (mm/mm) referencing original gauge length L₀; ε(%) = 100 · ε.",
+                  )}
+                </p>
               </div>
               <div>
                 <p className="font-mono font-semibold text-foreground">E_sec = σ / ε (ε &gt; 0)</p>
                 <p className="mt-0.5 text-muted-foreground">
-                  {t("Origin-to-point secant slope (1 GPa = 10³ MPa). Invalid once yielding, seating compliance, or necking occurs.")}</p>
+                  {t(
+                    "Origin-to-point secant slope (1 GPa = 10³ MPa). Invalid once yielding, seating compliance, or necking occurs.",
+                  )}
+                </p>
               </div>
             </div>
           </div>
@@ -527,11 +653,15 @@ function WorkbenchPage() {
       </div>
 
       {/* Experiment Table + Save & Export Controls */}
-      <section aria-labelledby="experiment-table-heading" className="eng-panel rounded p-4 sm:p-5 space-y-4">
+      <section
+        aria-labelledby="experiment-table-heading"
+        className="eng-panel rounded p-4 sm:p-5 space-y-4"
+      >
         <div className="flex flex-col gap-3 border-b border-border pb-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex-1 max-w-md space-y-1">
             <Label htmlFor="run-name-input" className="eng-label block">
-              {t("Experiment Run Identifier & Export Base Name")}</Label>
+              {t("Experiment Run Identifier & Export Base Name")}
+            </Label>
             <Input
               id="run-name-input"
               value={runName}
@@ -540,7 +670,9 @@ function WorkbenchPage() {
               className="font-mono text-sm"
             />
             <p className="font-mono text-[11px] text-muted-foreground">
-              {t("CSV output file:")}{" "}<span className="text-foreground">{csvFilename}</span> {t("(includes explicit unit columns)")}</p>
+              {t("CSV output file:")} <span className="text-foreground">{csvFilename}</span>{" "}
+              {t("(includes explicit unit columns)")}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -552,7 +684,8 @@ function WorkbenchPage() {
               disabled={points.length === 0}
             >
               <Save aria-hidden="true" />
-              {t("Save Run to Browser")}</Button>
+              {t("Save Run to Browser")}
+            </Button>
             <Button
               type="button"
               variant="outline"
@@ -561,7 +694,8 @@ function WorkbenchPage() {
               disabled={points.length === 0}
             >
               <Download aria-hidden="true" />
-              {t("Export CSV (")}{csvFilename})
+              {t("Export CSV (")}
+              {csvFilename})
             </Button>
             <Button asChild variant="ghost" size="sm">
               <Link to="/saved-runs">{t("View Saved Runs →")}</Link>
@@ -570,21 +704,29 @@ function WorkbenchPage() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="experiment-table-heading" className="text-sm font-semibold uppercase tracking-wide">
-            {t("Experiment Measurement Log (")}{points.length})
+          <h2
+            id="experiment-table-heading"
+            className="text-sm font-semibold uppercase tracking-wide"
+          >
+            {t("Experiment Measurement Log (")}
+            {points.length})
           </h2>
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
             <span className="inline-flex items-center gap-1.5 rounded border border-border bg-muted px-2 py-0.5">
-              {t("Entered Input Columns: F, A₀, L₀, ΔL")}</span>
+              {t("Entered Input Columns: F, A₀, L₀, ΔL")}
+            </span>
             <span className="inline-flex items-center gap-1.5 rounded border border-cyan/50 bg-cyan-soft px-2 py-0.5 text-cyan-foreground">
-              {t("Derived Result Columns: σ, ε, ε(%), E_sec")}</span>
+              {t("Derived Result Columns: σ, ε, ε(%), E_sec")}
+            </span>
           </div>
         </div>
 
         {points.length === 0 ? (
           <div className="rounded border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             {t("No points logged yet. Enter specimen measurements above and select")}{" "}
-            <strong className="text-foreground">{t("Add Measurement to Experiment Table")}</strong>{t(", or load the synthetic sample dataset to inspect curve behavior.")}</div>
+            <strong className="text-foreground">{t("Add Measurement to Experiment Table")}</strong>
+            {t(", or load the synthetic sample dataset to inspect curve behavior.")}
+          </div>
         ) : (
           <div className="overflow-x-auto rounded border border-border">
             <table className="w-full border-collapse text-left text-xs">
@@ -597,14 +739,18 @@ function WorkbenchPage() {
                   <th className="py-2.5 px-3">{t("Input L₀ (mm)")}</th>
                   <th className="py-2.5 px-3">{t("Input ΔL (mm)")}</th>
                   <th className="py-2.5 px-3 bg-cyan-soft/50 text-cyan-foreground">
-                    {t("Derived σ (MPa)")}</th>
+                    {t("Derived σ (MPa)")}
+                  </th>
                   <th className="py-2.5 px-3 bg-cyan-soft/50 text-cyan-foreground">
-                    {t("Derived ε (mm/mm)")}</th>
+                    {t("Derived ε (mm/mm)")}
+                  </th>
                   <th className="py-2.5 px-3 bg-cyan-soft/50 text-cyan-foreground">
-                    {t("Derived ε (%)")}</th>
+                    {t("Derived ε (%)")}
+                  </th>
                   {showSecant && (
                     <th className="py-2.5 px-3 bg-amber-soft/60 text-amber-foreground">
-                      {t("Secant E (GPa)*")}</th>
+                      {t("Secant E (GPa)*")}
+                    </th>
                   )}
                   <th className="py-2.5 px-3 text-right">{t("Action")}</th>
                 </tr>
@@ -650,7 +796,7 @@ function WorkbenchPage() {
                         onClick={() =>
                           setPoints((prev) => prev.filter((item) => item.id !== pt.id))
                         }
-                        aria-label={id ? `Hapus titik ${idx+1}` : `Remove point ${idx + 1}`}
+                        aria-label={id ? `Hapus titik ${idx + 1}` : `Remove point ${idx + 1}`}
                         className="inline-flex items-center justify-center rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -664,7 +810,10 @@ function WorkbenchPage() {
         )}
         {showSecant && points.length > 0 && (
           <p className="text-[11px] text-muted-foreground">
-            {t("*Secant E column: single-point secant estimate, meaningful only in approximately linear elastic region; not verified material modulus.")}</p>
+            {t(
+              "*Secant E column: single-point secant estimate, meaningful only in approximately linear elastic region; not verified material modulus.",
+            )}
+          </p>
         )}
       </section>
     </div>

@@ -51,13 +51,31 @@ jobs:
         if: always()
         with:
           name: workbench-layout
-          retention-days: 1
+          retention-days: 7
           path: qa-output/
       - name: Check types and lint
         if: always()
         run: |
           bunx --no-install tsc --noEmit
-          bunx --no-install prettier --write src
-          git diff -- src > /tmp/style.patch
-          gzip -c /tmp/style.patch | base64 -w 4000 | sed 's/^/STYLE:/'
           bunx --no-install eslint src
+
+      - name: Capture Lighthouse lab reports
+        if: always()
+        run: |
+          /tmp/mlqa/node_modules/.bin/wrangler dev --local --config .output/server/wrangler.json --port 4180 >/tmp/lab.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 10 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4180/ -o /dev/null
+          for mode in mobile desktop; do
+            flags=()
+            if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
+            npx --yes lighthouse@12.8.2 http://127.0.0.1:4180/ "${flags[@]}" --quiet --chrome-flags="--headless" --output=json --output-path="/tmp/$mode.json"
+            node -e "const r=require('/tmp/$mode.json');console.log('$mode',Object.values(r.categories).map(c=>[c.id,c.score]),r.audits['largest-contentful-paint'].numericValue,r.audits['cumulative-layout-shift'].numericValue,Object.values(r.audits).filter(a=>a.score===0).map(a=>a.id))"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-lab
+          retention-days: 7
+          path: |
+            /tmp/mobile.json
+            /tmp/desktop.json
