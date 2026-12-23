@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { createFileRoute } from "@tanstack/react-router";
 import { Edit3, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -49,6 +50,7 @@ function parseOptionalPositive(raw: string): { ok: true; value: number | null } 
 }
 
 function MaterialComparePage() {
+  const { t, id } = useLanguage();
   const [materials, setMaterials] = useState<UserMaterialRecord[]>(() => makePlaceholderMaterials());
   const [hydrated, setHydrated] = useState(false);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
@@ -76,7 +78,7 @@ function MaterialComparePage() {
       return;
     }
     setEditingId(rec.id);
-    setNameStr(rec.name);
+    setNameStr(rec.name.includes("(Placeholder") ? "" : rec.name);
     setDensityStr(rec.densityKgM3 !== null ? String(rec.densityKgM3) : "");
     setModulusStr(rec.youngsModulusGPa !== null ? String(rec.youngsModulusGPa) : "");
     setYieldStr(rec.yieldStrengthMPa !== null ? String(rec.yieldStrengthMPa) : "");
@@ -89,6 +91,7 @@ function MaterialComparePage() {
     const list = res.ok ? res.data : res.fallback;
     if (!res.ok) setStorageWarning(res.error);
     setMaterials(list);
+    if (!list.length) loadIntoForm(null);
     if (list[0]) {
       setSelectedAId(list[0].id);
       loadIntoForm(list[0]);
@@ -102,13 +105,15 @@ function MaterialComparePage() {
   }, []);
 
   const persistMaterials = (next: UserMaterialRecord[]) => {
-    setMaterials(next);
-    if (!hydrated) return;
+    if (!hydrated) return false;
     const res = writeJsonStorage(STORAGE_KEYS.materials, next);
     if (!res.ok) {
       setStorageWarning(res.error);
-      toast.error(res.error);
+      toast.error(t(res.error));
+      return false;
     } else {
+      setMaterials(next);
+      return true;
       setStorageWarning(null);
     }
   };
@@ -117,22 +122,22 @@ function MaterialComparePage() {
     e.preventDefault();
     const cleanName = nameStr.trim();
     if (!cleanName) {
-      setFormError("Material name is required.");
+      setFormError(t("Material name is required."));
       return;
     }
     const dRes = parseOptionalPositive(densityStr);
     if (!dRes.ok) {
-      setFormError(`Density: ${dRes.msg}`);
+      setFormError(id ? "Massa jenis harus positif atau kosong." : `Density: ${dRes.msg}`);
       return;
     }
     const eRes = parseOptionalPositive(modulusStr);
     if (!eRes.ok) {
-      setFormError(`Young's modulus: ${eRes.msg}`);
+      setFormError(id ? "Modulus Young harus positif atau kosong." : `Young's modulus: ${eRes.msg}`);
       return;
     }
     const yRes = parseOptionalPositive(yieldStr);
     if (!yRes.ok) {
-      setFormError(`Yield strength: ${yRes.msg}`);
+      setFormError(id ? "Kekuatan luluh harus positif atau kosong." : `Yield strength: ${yRes.msg}`);
       return;
     }
     setFormError(null);
@@ -152,8 +157,8 @@ function MaterialComparePage() {
             }
           : m,
       );
-      persistMaterials(updated);
-      toast.success(`Updated user record "${cleanName}".`);
+      if(!persistMaterials(updated)) return;
+      toast.success(id ? `Data ${cleanName} diperbarui.` : `Updated user record "${cleanName}".`);
     } else {
       const created: UserMaterialRecord = {
         id: `mat-${Date.now()}`,
@@ -165,20 +170,22 @@ function MaterialComparePage() {
         updatedAt: now,
       };
       const next = [...materials, created];
-      persistMaterials(next);
+      if(!persistMaterials(next)) return;
       setEditingId(created.id);
-      if (!selectedAId) setSelectedAId(created.id);
-      toast.success(`Created user record "${cleanName}".`);
+      if (!recordA) setSelectedAId(created.id);
+      if (!recordB || selectedAId===selectedBId) setSelectedBId(created.id);
+      toast.success(id ? `Data ${cleanName} disimpan.` : `Created user record "${cleanName}".`);
     }
   };
 
   const handleDeleteRecord = (id: string) => {
+    if(!window.confirm(document.documentElement.lang==="id"?"Hapus material ini?":"Delete this material?")) return;
     const next = materials.filter((m) => m.id !== id);
-    persistMaterials(next);
+    if(!persistMaterials(next)) return;
     if (editingId === id) loadIntoForm(next[0] ?? null);
     if (selectedAId === id) setSelectedAId(next[0]?.id ?? "");
     if (selectedBId === id) setSelectedBId(next[1]?.id ?? next[0]?.id ?? "");
-    toast.message("Removed material record from browser storage.");
+    toast.message(t("Removed material record from browser storage."));
   };
 
   const recordA = materials.find((m) => m.id === selectedAId) ?? null;
@@ -187,21 +194,21 @@ function MaterialComparePage() {
   const metrics = [
     {
       key: "density",
-      label: "Density ρ",
+      label: t("Density ρ"),
       unit: "kg/m³",
       valA: recordA?.densityKgM3 ?? null,
       valB: recordB?.densityKgM3 ?? null,
     },
     {
       key: "modulus",
-      label: "Young's Modulus E",
+      label: t("Young's Modulus E"),
       unit: "GPa",
       valA: recordA?.youngsModulusGPa ?? null,
       valB: recordB?.youngsModulusGPa ?? null,
     },
     {
       key: "yield",
-      label: "Yield Strength σ_y",
+      label: t("Yield Strength σ_y"),
       unit: "MPa",
       valA: recordA?.yieldStrengthMPa ?? null,
       valB: recordB?.yieldStrengthMPa ?? null,
@@ -214,23 +221,19 @@ function MaterialComparePage() {
     <div className="space-y-6">
       <header className="border-b border-border pb-4 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="eng-label">MODULE 03 · SPECIMEN PROPERTY WORKSHEET</p>
-          <Badge variant="amber">USER-ENTERED / UNVERIFIED</Badge>
+          <p className="eng-label">{t("MODULE 03 · SPECIMEN PROPERTY WORKSHEET")}</p>
+          <Badge variant="amber">{t("USER-ENTERED / UNVERIFIED")}</Badge>
         </div>
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-          Material Compare
-        </h1>
+          {t("Material Compare")}</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          MechLabs never pre-populates or fabricates reference material properties. Enter values from
-          your own textbook, lab handout, or manufacturer datasheet along with source provenance,
-          then compare two records side by side.
-        </p>
+          {t("MechLabs never pre-populates or fabricates reference material properties. Enter values from your own textbook, lab handout, or manufacturer datasheet along with source provenance, then compare two records side by side.")}</p>
       </header>
 
       {storageWarning && (
         <div role="alert" className="rounded border border-amber bg-amber-soft p-3 text-xs text-amber-foreground">
-          <strong className="font-mono uppercase">Storage Notice: </strong>
-          {storageWarning}
+          <strong className="font-mono uppercase">{t("Storage Notice:")}</strong>
+          {t(storageWarning)}
         </div>
       )}
 
@@ -239,18 +242,16 @@ function MaterialComparePage() {
         <section aria-labelledby="records-editor-heading" className="eng-panel rounded p-4 sm:p-5 xl:col-span-5 space-y-5">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 id="records-editor-heading" className="text-sm font-semibold uppercase tracking-wide">
-              User Material Records ({materials.length})
+              {t("User Material Records (")}{materials.length})
             </h2>
             <Button type="button" variant="outline" size="sm" onClick={() => loadIntoForm(null)}>
               <Plus aria-hidden="true" />
-              New Blank Record
-            </Button>
+              {t("New Blank Record")}</Button>
           </div>
 
           {materials.length === 0 ? (
             <p className="rounded border border-dashed border-border p-4 text-xs text-muted-foreground">
-              All records cleared. Create a new record below or reload starter empty placeholders.
-            </p>
+              {t("All records cleared. Create a new record below or reload starter empty placeholders.")}</p>
           ) : (
             <ul className="space-y-2 max-h-60 overflow-y-auto pr-1">
               {materials.map((rec) => {
@@ -269,14 +270,14 @@ function MaterialComparePage() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-semibold text-foreground break-words">{rec.name}</span>
-                        <Badge variant="amber">user-entered / unverified</Badge>
+                        <span className="font-semibold text-foreground break-words">{rec.id.startsWith("placeholder")?t(rec.name):rec.name}</span>
+                        <Badge variant="amber">{t("user-entered / unverified")}</Badge>
                       </div>
                       <p className="mt-1 font-mono text-[11px] text-muted-foreground">
                         {filledCount === 0
-                          ? "No numeric properties entered yet"
+                          ? t("No numeric properties entered yet")
                           : `${filledCount}/3 numeric fields entered`}
-                        {rec.provenance ? ` · Source: ${rec.provenance}` : ""}
+                        {rec.provenance ? ` · ${id?"Sumber":"Source"}: ${rec.provenance}` : ""}
                       </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
@@ -284,7 +285,7 @@ function MaterialComparePage() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`Edit ${rec.name}`}
+                        aria-label={`${id?"Ubah":"Edit"} ${rec.name}`}
                         onClick={() => loadIntoForm(rec)}
                       >
                         <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -293,7 +294,7 @@ function MaterialComparePage() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`Delete ${rec.name}`}
+                        aria-label={`${id?"Hapus":"Delete"} ${rec.name}`}
                         onClick={() => handleDeleteRecord(rec.id)}
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -308,69 +309,65 @@ function MaterialComparePage() {
           <form onSubmit={handleSaveRecord} noValidate className="border-t border-border pt-4 space-y-3">
             <div className="flex items-center justify-between">
               <p className="eng-label">
-                {editingId ? "Edit Selected Record" : "Create New User Record"}
+                {editingId ? t("Edit Selected Record") : t("Create New User Record")}
               </p>
-              <Badge variant="amber">USER-ENTERED / UNVERIFIED</Badge>
+              <Badge variant="amber">{t("USER-ENTERED / UNVERIFIED")}</Badge>
             </div>
 
             <div className="space-y-1">
               <Label htmlFor="mat-name" className="text-xs">
-                Material / Specimen Name (required)
-              </Label>
+                {t("Material / Specimen Name (required)")}</Label>
               <Input
                 id="mat-name"
                 value={nameStr}
                 onChange={(e) => setNameStr(e.target.value)}
-                placeholder="e.g., Cold-drawn specimen (Course Handout Table 2)"
+                placeholder={t("e.g., Cold-drawn specimen (Course Handout Table 2)")}
               />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1">
                 <Label htmlFor="mat-density" className="text-xs">
-                  Density (kg/m³, opt.)
-                </Label>
+                  {t("Density (kg/m³, opt.)")}</Label>
                 <Input
                   id="mat-density"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
                   step="any"
                   min="0"
                   value={densityStr}
                   onChange={(e) => setDensityStr(e.target.value)}
-                  placeholder="Optional"
+                  placeholder={t("Optional")}
                   className="font-mono"
                 />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="mat-modulus" className="text-xs">
-                  Young&apos;s E (GPa, opt.)
-                </Label>
+                  {t("Young's E (GPa, opt.)")}</Label>
                 <Input
                   id="mat-modulus"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
                   step="any"
                   min="0"
                   value={modulusStr}
                   onChange={(e) => setModulusStr(e.target.value)}
-                  placeholder="Optional"
+                  placeholder={t("Optional")}
                   className="font-mono"
                 />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="mat-yield" className="text-xs">
-                  Yield σ_y (MPa, opt.)
-                </Label>
+                  {t("Yield σ_y (MPa, opt.)")}</Label>
                 <Input
                   id="mat-yield"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
                   step="any"
                   min="0"
                   value={yieldStr}
                   onChange={(e) => setYieldStr(e.target.value)}
-                  placeholder="Optional"
+                  placeholder={t("Optional")}
                   className="font-mono"
                 />
               </div>
@@ -378,20 +375,19 @@ function MaterialComparePage() {
 
             <div className="space-y-1">
               <Label htmlFor="mat-prov" className="text-xs">
-                Provenance / Citation Note (optional)
-              </Label>
+                {t("Provenance / Citation Note (optional)")}</Label>
               <Input
                 id="mat-prov"
                 value={provenanceStr}
                 onChange={(e) => setProvenanceStr(e.target.value)}
-                placeholder="e.g., Beer & Johnston 8th ed. p. 742, or Lab Sheet #3"
+                placeholder={t("e.g., Beer & Johnston 8th ed. p. 742, or Lab Sheet #3")}
               />
             </div>
 
             {formError && <p className="text-xs text-destructive font-medium">{formError}</p>}
 
             <Button type="submit" variant="cyan" className="w-full">
-              {editingId ? "Save Changes to Record" : "Add User Material Record"}
+              {editingId ? t("Save Changes to Record") : t("Add User Material Record")}
             </Button>
           </form>
         </section>
@@ -400,19 +396,15 @@ function MaterialComparePage() {
         <section aria-labelledby="compare-canvas-heading" className="eng-panel rounded p-4 sm:p-5 xl:col-span-7 space-y-5">
           <div className="border-b border-border pb-3">
             <h2 id="compare-canvas-heading" className="text-sm font-semibold uppercase tracking-wide">
-              Side-by-Side Specimen Comparison
-            </h2>
+              {t("Side-by-Side Specimen Comparison")}</h2>
             <p className="text-xs text-muted-foreground">
-              Bar charts render strictly for properties that have user-entered numbers in both
-              selected records.
-            </p>
+              {t("Bar charts render strictly for properties that have user-entered numbers in both selected records.")}</p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="select-mat-a" className="eng-label">
-                Selection A
-              </Label>
+                {t("Selection A")}</Label>
               <select
                 id="select-mat-a"
                 value={selectedAId}
@@ -421,7 +413,7 @@ function MaterialComparePage() {
               >
                 {materials.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.name}
+                    {m.id.startsWith("placeholder")?t(m.name):m.name}
                   </option>
                 ))}
               </select>
@@ -429,8 +421,7 @@ function MaterialComparePage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="select-mat-b" className="eng-label">
-                Selection B
-              </Label>
+                {t("Selection B")}</Label>
               <select
                 id="select-mat-b"
                 value={selectedBId}
@@ -439,7 +430,7 @@ function MaterialComparePage() {
               >
                 {materials.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.name}
+                    {m.id.startsWith("placeholder")?t(m.name):m.name}
                   </option>
                 ))}
               </select>
@@ -449,45 +440,45 @@ function MaterialComparePage() {
           {/* Comparison Cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[
-              { tag: "SPECIMEN A", rec: recordA },
-              { tag: "SPECIMEN B", rec: recordB },
+              { tag: t("SPECIMEN A"), rec: recordA },
+              { tag: t("SPECIMEN B"), rec: recordB },
             ].map(({ tag, rec }) => (
               <div key={tag} className="rounded border border-border bg-background p-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-1">
                   <span className="eng-label">{tag}</span>
-                  <Badge variant="amber">user-entered / unverified</Badge>
+                  <Badge variant="amber">{t("user-entered / unverified")}</Badge>
                 </div>
                 <p className="text-sm font-semibold text-foreground break-words">
-                  {rec ? rec.name : "No record selected"}
+                  {rec ? (rec.id.startsWith("placeholder")?t(rec.name):rec.name) : t("No record selected")}
                 </p>
                 <dl className="space-y-1 border-t border-border pt-2 font-mono text-xs">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-muted-foreground">Density:</dt>
+                    <dt className="text-muted-foreground">{t("Density:")}</dt>
                     <dd className="text-foreground">
                       {rec?.densityKgM3 != null
                         ? `${formatEngNumber(rec.densityKgM3, 5)} kg/m³`
-                        : "Not entered"}
+                        : t("Not entered")}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-muted-foreground">Young&apos;s E:</dt>
+                    <dt className="text-muted-foreground">{t("Young's E:")}</dt>
                     <dd className="text-foreground">
                       {rec?.youngsModulusGPa != null
                         ? `${formatEngNumber(rec.youngsModulusGPa, 5)} GPa`
-                        : "Not entered"}
+                        : t("Not entered")}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-muted-foreground">Yield σ_y:</dt>
+                    <dt className="text-muted-foreground">{t("Yield σ_y:")}</dt>
                     <dd className="text-foreground">
                       {rec?.yieldStrengthMPa != null
                         ? `${formatEngNumber(rec.yieldStrengthMPa, 5)} MPa`
-                        : "Not entered"}
+                        : t("Not entered")}
                     </dd>
                   </div>
                 </dl>
                 <p className="border-t border-border pt-2 text-[11px] text-muted-foreground">
-                  Provenance: {rec?.provenance ? rec.provenance : "None recorded"}
+                  {t("Provenance:")}{" "}{rec?.provenance ? rec.provenance : t("None recorded")}
                 </p>
               </div>
             ))}
@@ -496,19 +487,15 @@ function MaterialComparePage() {
           {/* Bar Charts ONLY for fields present in BOTH selected records */}
           {comparableMetrics.length === 0 ? (
             <div className="eng-grid-bg rounded border border-dashed border-border p-6 text-center space-y-1.5">
-              <p className="eng-label">No Shared Numeric Fields Entered Yet</p>
+              <p className="eng-label">{t("No Shared Numeric Fields Entered Yet")}</p>
               <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                Enter at least one matching numeric property (density, Young&apos;s modulus, or
-                yield strength) on both Selection A and Selection B to render comparative bar
-                charts.
-              </p>
+                {t("Enter at least one matching numeric property (density, Young's modulus, or yield strength) on both Selection A and Selection B to render comparative bar charts.")}</p>
             </div>
           ) : (
             <div className="space-y-4">
               <p className="eng-label">
-                Comparative Bar Charts ({comparableMetrics.length} shared{" "}
-                {comparableMetrics.length === 1 ? "property" : "properties"} — user-entered / unverified)
-              </p>
+                {t("Comparative Bar Charts (")}{comparableMetrics.length} {t("shared")}{" "}
+                {comparableMetrics.length === 1 ? t("property") : t("properties")} {t("— user-entered / unverified)")}</p>
               <div className="grid grid-cols-1 gap-4">
                 {comparableMetrics.map((metric) => {
                   const chartData = [
@@ -530,7 +517,7 @@ function MaterialComparePage() {
                         <span className="font-mono text-xs font-semibold text-foreground">
                           {metric.label} ({metric.unit})
                         </span>
-                        <Badge variant="amber">user-entered / unverified</Badge>
+                        <Badge variant="amber">{t("user-entered / unverified")}</Badge>
                       </div>
                       <div className="h-36 w-full">
                         <ResponsiveContainer width="100%" height="100%">
@@ -561,7 +548,7 @@ function MaterialComparePage() {
                             />
                             <Tooltip
                               formatter={(val: number) => [
-                                `${formatEngNumber(val, 5)} ${metric.unit} (unverified)`,
+                                `${formatEngNumber(val, 5)} ${metric.unit} (${id?"belum diverifikasi":"unverified"})`,
                                 metric.label,
                               ]}
                               contentStyle={{

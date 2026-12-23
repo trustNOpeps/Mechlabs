@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import {
   CartesianGrid,
   Legend,
@@ -24,14 +25,13 @@ interface ChartDatum {
 }
 
 export function StressStrainChart({ points }: { points: ExperimentPoint[] }) {
+  const { t } = useLanguage();
   if (points.length === 0) {
     return (
       <div className="eng-grid-bg flex h-72 w-full flex-col items-center justify-center rounded border border-dashed border-border p-6 text-center">
-        <p className="eng-label">XY Plot Canvas · Idle</p>
+        <p className="eng-label">{t("XY Plot Canvas · Idle")}</p>
         <p className="mt-2 max-w-md text-sm text-muted-foreground">
-          Add one or more measurements—or load the marked synthetic curve—to plot derived
-          engineering stress σ (MPa) against derived engineering strain ε (%).
-        </p>
+          {t("Add one or more measurements—or load the marked synthetic curve—to plot derived engineering stress σ (MPa) against derived engineering strain ε (%).")}</p>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export function StressStrainChart({ points }: { points: ExperimentPoint[] }) {
               tick={{ fontSize: 11, fontFamily: "var(--font-mono)", fill: "var(--foreground)" }}
               stroke="var(--foreground)"
               label={{
-                value: "Derived Engineering Strain ε (%)",
+                value: t("Derived Engineering Strain ε (%)"),
                 position: "insideBottom",
                 offset: -14,
                 style: {
@@ -85,7 +85,7 @@ export function StressStrainChart({ points }: { points: ExperimentPoint[] }) {
               tick={{ fontSize: 11, fontFamily: "var(--font-mono)", fill: "var(--foreground)" }}
               stroke="var(--foreground)"
               label={{
-                value: "Derived Stress σ (MPa)",
+                value: t("Derived Stress σ (MPa)"),
                 angle: -90,
                 position: "insideLeft",
                 style: {
@@ -103,25 +103,25 @@ export function StressStrainChart({ points }: { points: ExperimentPoint[] }) {
                 return (
                   <div className="rounded border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-sm">
                     <div className="flex items-center justify-between gap-3 border-b border-border pb-1 font-mono">
-                      <span className="font-semibold">Point #{item.order}</span>
+                      <span className="font-semibold">{t("Point #")}{item.order}</span>
                       <span className="text-[10px] uppercase text-muted-foreground">
-                        {item.isSynthetic ? "Synthetic Demo" : "User Input"}
+                        {item.isSynthetic ? t("Synthetic Demo") : t("User Input")}
                       </span>
                     </div>
                     <div className="mt-1.5 space-y-0.5 font-mono text-[11px]">
                       <p className="text-muted-foreground">
-                        Entered: F={formatEngNumber(item.loadInput, 5)} {item.loadUnit}, ΔL=
+                        {t("Entered: F=")}{formatEngNumber(item.loadInput, 5)} {item.loadUnit}, ΔL=
                         {formatEngNumber(item.extensionMm, 5)} mm
                       </p>
                       <p className="text-muted-foreground">
-                        Geometry: A₀={formatEngNumber(item.areaMm2, 5)} mm², L₀=
+                        {t("Geometry: A₀=")}{formatEngNumber(item.areaMm2, 5)} mm², L₀=
                         {formatEngNumber(item.gaugeLengthMm, 5)} mm
                       </p>
                       <p className="pt-1 font-semibold text-foreground">
-                        Derived σ: {formatEngNumber(item.stressMPa, 5)} MPa
+                        {t("Derived σ:")}{" "}{formatEngNumber(item.stressMPa, 5)} MPa
                       </p>
                       <p className="font-semibold text-foreground">
-                        Derived ε: {formatEngNumber(item.strain, 5)} ({formatEngNumber(item.strainPercent, 4)}%)
+                        {t("Derived ε:")}{" "}{formatEngNumber(item.strain, 5)} ({formatEngNumber(item.strainPercent, 4)}%)
                       </p>
                     </div>
                   </div>
@@ -136,8 +136,8 @@ export function StressStrainChart({ points }: { points: ExperimentPoint[] }) {
             <Line
               name={
                 hasSynthetic
-                  ? "Engineering σ vs. ε (contains synthetic demo points)"
-                  : "Engineering σ (MPa) vs. ε (%) — sorted by strain"
+                  ? t("Engineering σ vs. ε (contains synthetic demo points)")
+                  : t("Engineering σ (MPa) vs. ε (%) — sorted by strain")
               }
               type="linear"
               dataKey="stressMPa"

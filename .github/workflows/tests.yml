@@ -49,3 +49,8 @@ jobs:
           name: workbench-layout
           retention-days: 1
           path: qa-output/
+      - name: Check types and lint
+        if: always()
+        run: |
+          bunx --no-install tsc --noEmit
+          bunx --no-install eslint src

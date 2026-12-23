@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Activity, ArrowLeftRight, Database, Info, Layers, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -49,6 +50,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export function MechLabsShell({ children }: { children: ReactNode }) {
+  const { t, id, change } = useLanguage();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const isActive = (to: NavItem["to"]) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
@@ -59,11 +61,10 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
         href="#main-workspace"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-1.5 focus:text-xs focus:font-mono focus:text-primary-foreground"
       >
-        Skip to main workspace
-      </a>
+        {t("Skip to main workspace")}</a>
 
       {/* Slim Top Nav */}
-      <header className="sticky top-0 z-30 border-b border-rail-border bg-rail text-rail-foreground">
+      <header className="lg:sticky top-0 z-30 border-b border-rail-border bg-rail text-rail-foreground">
         <div className="mx-auto flex h-12 max-w-[1600px] items-center justify-between gap-4 px-3 sm:px-5">
           <div className="flex items-center gap-3 min-w-0">
             <Link
@@ -82,11 +83,10 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
               /
             </span>
             <span className="font-mono text-[11px] text-rail-muted truncate">
-              by haammkaki
-            </span>
+              {t("by haammkaki")}</span>
           </div>
 
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1">
+          <nav aria-label={t("Primary navigation")} className="hidden lg:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.to);
               return (
@@ -100,22 +100,28 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
                       : "text-rail-muted hover:text-rail-foreground hover:bg-rail-border/50"
                   }`}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               );
             })}
           </nav>
+          <select id="locale" aria-label={id ? "Bahasa" : "Language"} value={id?"id":"en"}
+            onChange={event=>change(event.target.value==="id")}
+            className="h-9 rounded border border-rail-muted bg-rail px-2 text-sm text-rail-foreground focus-visible:outline-2">
+            <option lang="en" value="en">EN</option>
+            <option lang="id" value="id">ID</option>
+          </select>
 
-          <div className="hidden xl:flex items-center gap-2 font-mono text-[11px] text-rail-muted">
+          <div className="hidden 2xl:flex items-center gap-2 font-mono text-[11px] text-rail-muted">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" />
-            <span>EDUCATIONAL TOOLKIT · LOCAL ONLY</span>
+            <span>{t("EDUCATIONAL TOOLKIT · LOCAL ONLY")}</span>
           </div>
         </div>
 
         {/* Mobile & Tablet Horizontal Wrap Nav (no horizontal overflow) */}
         <nav
-          aria-label="Mobile navigation"
-          className="flex md:hidden flex-wrap gap-1 border-t border-rail-border px-3 py-2 bg-rail"
+          aria-label={t("Mobile navigation")}
+          className="flex lg:hidden flex-wrap gap-1 border-t border-rail-border px-3 py-2 bg-rail"
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.to);
@@ -130,7 +136,7 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
                     : "text-rail-muted hover:text-rail-foreground bg-rail-border/30"
                 }`}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
@@ -140,12 +146,12 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
       <div className="mx-auto flex w-full max-w-[1600px] flex-1">
         {/* Desktop Left Tool Rail */}
         <aside
-          aria-label="Engineering tool rail"
+          aria-label={t("Engineering tool rail")}
           className="hidden lg:flex w-60 shrink-0 flex-col justify-between border-r border-border bg-surface p-4"
         >
           <div className="space-y-5">
             <div>
-              <p className="eng-label mb-2">Instrument Modules</p>
+              <p className="eng-label mb-2">{t("Instrument Modules")}</p>
               <ul className="space-y-1">
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
@@ -164,13 +170,13 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
                         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-xs font-semibold text-foreground">{item.label}</span>
+                            <span className="text-xs font-semibold text-foreground">{t(item.label)}</span>
                             <span className="font-mono text-[10px] text-muted-foreground">
                               {item.code}
                             </span>
                           </div>
                           <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
-                            {item.shortDesc}
+                            {t(item.shortDesc)}
                           </p>
                         </div>
                       </Link>
@@ -181,7 +187,7 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
             </div>
 
             <div className="rounded border border-border bg-background p-3 space-y-1.5">
-              <p className="eng-label">Core Relations</p>
+              <p className="eng-label">{t("Core Relations")}</p>
               <p className="font-mono text-xs text-foreground">σ = F / A₀ [MPa = N/mm²]</p>
               <p className="font-mono text-xs text-foreground">ε = ΔL / L₀ [mm/mm]</p>
               <p className="font-mono text-xs text-muted-foreground">E_sec = σ / ε (ε &gt; 0)</p>
@@ -190,12 +196,9 @@ export function MechLabsShell({ children }: { children: ReactNode }) {
 
           <div className="space-y-2 border-t border-border pt-3 text-[11px] text-muted-foreground">
             <p className="font-mono text-[10px] uppercase tracking-wider text-foreground">
-              Scope & Traceability
-            </p>
+              {t("Scope & Traceability")}</p>
             <p className="leading-relaxed">
-              Independent undergraduate study companion to Tensile Desk. Uncertified calculations;
-              data stays in this browser’s localStorage.
-            </p>
+              {t("Independent undergraduate study companion to Tensile Desk. Uncertified calculations; data stays in this browser’s localStorage.")}</p>
             <a
               href="https://github.com/trustNOpeps"
               target="_blank"

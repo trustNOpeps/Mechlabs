@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         p.goto('http://127.0.0.1:4173/' + route)
         p.locator('main h1').wait_for()
         p.evaluate('document.fonts.ready')
-        for lang in ['en','id'] if p.locator('#locale').count() else ['en']:
+        for lang in ['en','id']:
             if p.locator('#locale').count():
                 p.select_option('#locale',lang)
                 p.wait_for_function("l=>document.documentElement.lang===l",arg=lang)
@@ -28,4 +28,53 @@ with sync_playwright() as pw:
                     p.screenshot(path=str(out/f'{route or "home"}-{lang}-{w}.png'), full_page=True)
     (out/'matrix.json').write_text(json.dumps(results))
     print('views',len(results),'overflow',[x for x in results if x[-1]>x[2]],'errors',errors)
+    assert len(results)==210
+    p.on('dialog', lambda dialog: dialog.accept())
+    for lang in ['en','id']:
+        p.set_viewport_size(dict(width=360 if lang=='id' else 1366,height=800))
+        p.goto('http://127.0.0.1:4173/')
+        p.evaluate('localStorage.clear()')
+        p.reload()
+        p.wait_for_load_state('networkidle')
+        p.select_option('#locale',lang)
+        p.fill('#input-area','0')
+        assert p.locator('#input-area').get_attribute('aria-invalid')=='true'
+        p.fill('#input-area','50')
+        p.fill('#input-load','6,5')
+        p.click('#secant-toggle')
+        p.get_by_text('81.25 GPa').first.wait_for()
+        p.fill('#run-name-input','QA '+lang)
+        p.locator('main button[type=submit]').first.click()
+        p.select_option('#locale','id' if lang=='en' else 'en')
+        assert p.input_value('#run-name-input')=='QA '+lang
+        p.select_option('#locale',lang)
+        p.reload()
+        p.wait_for_load_state('networkidle')
+        assert p.input_value('#input-load')=='6,5' and p.input_value('#locale')==lang
+        save=p.get_by_text('Simpan di peramban' if lang=='id' else 'Save Run to Browser',exact=True).first
+        save.dblclick()
+        with p.expect_download() as dl:
+            p.get_by_text('Ekspor CSV' if lang=='id' else 'Export CSV').first.click()
+        csv=dl.value.path().read_text()
+        assert 'user_entered' in csv and '81.25' in csv
+        p.goto('http://127.0.0.1:4173/saved-runs')
+        p.get_by_text('QA '+lang,exact=True).first.wait_for()
+        assert p.evaluate('JSON.parse(localStorage.getItem("mechlabs.savedRuns.v1")).length')==1
+        p.get_by_text('Buka di uji tarik' if lang=='id' else 'Load in Workbench',exact=True).click()
+        p.wait_for_url('http://127.0.0.1:4173/')
+        p.locator('#run-name-input').wait_for()
+        p.goto('http://127.0.0.1:4173/unit-lab')
+        p.wait_for_load_state('networkidle')
+        p.fill('#force-value-input','abc')
+        assert p.locator('#force-value-input').get_attribute('aria-invalid')=='true'
+        p.goto('http://127.0.0.1:4173/material-compare')
+        p.wait_for_load_state('networkidle')
+        p.fill('#mat-name','QA sample')
+        p.fill('#mat-density','7800')
+        p.fill('#mat-prov','Simulation')
+        p.locator('main button[type=submit]').first.click()
+        p.reload()
+        p.wait_for_load_state('networkidle')
+        assert p.input_value('#mat-name')=='QA sample'
+        print('PASS',lang,'input, language, refresh, save, export, archive, conversion, materials',flush=True)
     assert not errors and all(x[-1]<=x[2] for x in results)
